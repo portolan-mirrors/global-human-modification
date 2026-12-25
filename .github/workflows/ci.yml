@@ -28,7 +28,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq gdal-bin python3-gdal python3-numpy python3-venv
           python3 -m venv --system-site-packages .venv
-          .venv/bin/pip install --quiet -r requirements.txt 'rashid>=0.5.2,<0.6.0' pyflakes
+          .venv/bin/pip install --quiet -r requirements.txt pyflakes
+          # rashid needs pyarrow 21+ (numpy 2), which the system GDAL cannot use:
+          # give it its own environment.
+          pipx install 'rashid>=0.5.2,<0.6.0'
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: Install the STAC validator
         run: npm install --global stac-node-validator@2.0.0
