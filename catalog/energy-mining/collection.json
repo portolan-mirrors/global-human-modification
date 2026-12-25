@@ -46,7 +46,7 @@
    ],
    "url": "https://source.coop/portolan-mirrors/global-human-modification",
    "email": "nissim@radiant.earth",
-   "description": "documentation. The GeoTIFFs stay on Zenodo."
+   "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The GeoTIFFs stay on Zenodo."
   }
  ],
  "contacts": [
@@ -128,7 +128,7 @@
    "resampling": "bilinear"
   },
   "rio-tiler": {
-   "title": "Energy production and mining, 0 to 0.85 (magma_r; 0 transparent; for rio-tiler and titiler)",
+   "title": "Energy production and mining, 0 to 0.85 (magma_r, NaN transparent, 0 the lightest colour; for rio-tiler and titiler)",
    "assets": [
     "data"
    ],
@@ -139,7 +139,7 @@
      0.85
     ]
    ],
-   "nodata": 0,
+   "nodata": "nan",
    "resampling": "bilinear"
   }
  },
@@ -317,8 +317,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 37489,
-   "file:checksum": "122035b3237f0e221bd5d2073085599d21c61fff2338367c1baddf95557bd89638bc"
+   "file:size": 37468,
+   "file:checksum": "12206b213bee2b8f3694b12c216948238805939ed808280bf1833068bf076995b3a4"
   },
   "overview": {
    "href": "./energy-mining-2022/overview.tif",

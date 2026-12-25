@@ -308,8 +308,9 @@ def renders_for(layer: Layer) -> dict:
     if palettes.reversed_(layer.id):
         out["rio-tiler"] = dict(
             render_for(layer),
-            title=f"{short_title(layer)}, 0 to {layer.vmax:g} ({palettes.ramp_name(layer.id)}_r; "
-                  "0 transparent; for rio-tiler and titiler)",
+            title=f"{short_title(layer)}, 0 to {layer.vmax:g} ({palettes.ramp_name(layer.id)}_r, "
+                  "NaN transparent, 0 the lightest colour; for rio-tiler and titiler)",
+            nodata="nan",   # rio-tiler masks NaN only when told; a 0 here leaves the sea opaque
             colormap_name=f"{palettes.ramp_name(layer.id)}_r",
             rescale=[[0, layer.vmax]])
     return out
@@ -608,11 +609,11 @@ def collection_for(layer: Layer, up: dict) -> dict:
                              "under CC BY 4.0.")},
             {"name": "Portolan Mirrors", "roles": ["host"], "url": HOSTING, "email": CONTACT,
              "description": ("Maintains this mirror's STAC items, item index, overviews and "
-                             "documentation" + (", and a COG copy of the one upstream file "
-                                                "that is not a COG" if any(e.hosted for e in layer.epochs)
-                                                else "") + ". The other GeoTIFFs stay on Zenodo."
-                             if any(e.hosted for e in layer.epochs) else
-                             "documentation. The GeoTIFFs stay on Zenodo.")},
+                             "documentation" + (
+                                 ", and a COG copy of the one upstream file that is not a COG. "
+                                 "The other GeoTIFFs stay on Zenodo."
+                                 if any(e.hosted for e in layer.epochs) else
+                                 ". The GeoTIFFs stay on Zenodo."))},
         ],
         "contacts": [{"name": "Portolan Mirrors", "organization": "Portolan Mirrors",
                       "roles": ["maintainer"], "emails": [{"value": CONTACT}]}],
@@ -753,13 +754,14 @@ def class_findings(layer: Layer) -> list[str]:
     class, as bullets. Every number is computed here from the states."""
     t5 = content.table5(layer.id)
     ch = [e for e in layer.change]
-    first = next((e for e in ch if t5.get(e.year)), None)
+    first = next((e for e in ch if t5.get(e.year) is not None), None)
     last = ch[-1]
     out = []
-    if first and t5.get(last.year) and first is not last:
+    if first and t5.get(last.year) is not None and first is not last:
         a, b = t5[first.year], t5[last.year]
+        change = f" ({100 * (b - a) / a:+.0f} %)" if a else ""
         out.append(f"- The paper's global mean goes from {num(a)} in {first.year} to {num(b)} "
-                   f"in {last.year} ({100 * (b - a) / a:+.0f} %); "
+                   f"in {last.year}{change}; "
                    f"{num(t5[2022]) if t5.get(2022) else 'no value'} on the 2022 map.")
     maxima = sorted({round(e.cog["stats"]["maximum"], 3) for e in layer.epochs if
                      e.cog["stats"]["maximum"] > 0})
@@ -903,17 +905,25 @@ def layer_limits(layer: Layer) -> list[str]:
 def mean_gap(layer: Layer) -> str:
     """How the overview means compare with the paper's, as prose."""
     t5 = content.table5(layer.id)
-    gaps = [(e.cog["stats"]["mean"] - t5[e.year]) / t5[e.year] for e in layer.epochs
-            if t5.get(e.year) and t5[e.year] >= 0.0001]
-    if not gaps:
+    used = [e for e in layer.epochs if t5.get(e.year) and t5[e.year] >= 0.0001]
+    if not used:
         return " (the paper's Table 5 is below 0.0001 or blank for every epoch here)"
+    gaps = [(e.cog["stats"]["mean"] - t5[e.year]) / t5[e.year] for e in used]
+    left = len(used) < len(layer.epochs)
+    where = (f"for {', '.join(str(e.year) for e in used)}" if left else "")
     lo, hi = sorted(abs(g) for g in (min(gaps), max(gaps)))
+    span = (f"{100 * lo:.0f} %" if round(100 * lo) == round(100 * hi)
+            else f"{100 * lo:.0f} % to {100 * hi:.0f} %")
     if max(gaps) < 0:
-        return f"; they run {100 * lo:.0f} % to {100 * hi:.0f} % below the paper's Table 5 means"
-    if min(gaps) > 0:
-        return f"; they run {100 * lo:.0f} % to {100 * hi:.0f} % above the paper's Table 5 means"
-    return (f"; against the paper's Table 5 means they run from {100 * min(gaps):+.0f} % to "
-            f"{100 * max(gaps):+.0f} %")
+        text = f"{span} below the paper's Table 5 mean{'s' if len(used) > 1 else ''}"
+    elif min(gaps) > 0:
+        text = f"{span} above the paper's Table 5 mean{'s' if len(used) > 1 else ''}"
+    else:
+        text = (f"from {100 * min(gaps):+.0f} % to {100 * max(gaps):+.0f} % against the paper's "
+                "Table 5 means")
+    tail = ("; the paper's other means are below 0.0001 or blank, too small to compare"
+            if left else "")
+    return f"; {where + ', ' if where else 'they run '}{text}{tail}"
 
 
 RELATED = {
@@ -989,7 +999,9 @@ def collection_agents(layer: Layer) -> str:
         + ("." if layer.id == "overall" else
            ", 0 transparent; the maximum is the 98th percentile of modified pixels over all "
            "epochs, rounded up to 0.05."),
-        "- Statistics are unweighted pixel means of the 1/8 overview" + mean_gap(layer) + ".",
+        "- Statistics are unweighted pixel means of the 1/8 overview"
+        + "".join(f" ({e.year}: of an 8 x 8 average of the whole file)" for e in layer.epochs
+                  if e.hosted) + mean_gap(layer) + ".",
     ]
     if layer.id == "overall":
         lines.append("- Not the sum of the classes: threats are combined to avoid "
@@ -1009,7 +1021,9 @@ def collection_agents(layer: Layer) -> str:
         "## Provenance",
         "",
         f"Zenodo's listing (size, md5) of each `{layer.code}` file and a range read of its "
-        f"header and 1/8 overview (`tools/fetch_cogs.py`).",
+        f"header and 1/8 overview (`tools/fetch_cogs.py`)"
+        + "".join(f"; the {e.year} file, which has no overviews, was copied whole and averaged "
+                  "over 8 x 8 pixels" for e in layer.epochs if e.hosted) + ".",
     ]
     return "\n".join(lines)
 

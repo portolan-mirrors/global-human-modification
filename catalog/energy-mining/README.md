@@ -34,7 +34,7 @@ Paper: Table 5, global means at 300 m (a dash: "data were not available"). The r
 | 2020 | 0.000020 | 0.000016 | 0.01 % | 0.587 |
 | 2022 map | 0.0015 | 0.0015 | 0.3 % | 0.958 |
 
-- The paper's global mean goes from 0.000010 in 2015 to 0.000020 in 2020 (+100 %); 0.0015 on the 2022 map.
+- The paper's global mean goes from 0.0000 in 1990 to 0.000020 in 2020; 0.0015 on the 2022 map.
 - The overview maximum ranges from 0.527 to 0.958 across epochs.
 - 0.01 % of mapped pixels are above 0 in 2020, against 0.0 % in 1990; on the 2022 map, 0.3 %.
 

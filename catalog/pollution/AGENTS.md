@@ -46,7 +46,7 @@ FROM read_parquet('https://data.source.coop/portolan-mirrors/global-human-modifi
 ## Quirks
 
 - Ramp: 0 to 0.05, reversed magma (pale yellow for a trace, through orange, pink and purple, to black), 0 transparent; the maximum is the 98th percentile of modified pixels over all epochs, rounded up to 0.05.
-- Statistics are unweighted pixel means of the 1/8 overview; they run 6 % to 9 % below the paper's Table 5 means.
+- Statistics are unweighted pixel means of the 1/8 overview (2015: of an 8 x 8 average of the whole file); they run 6 % to 9 % below the paper's Table 5 means.
 - Zenodo's 2015 file (`HMv20240801_2015c_PO.tif`) is not a cloud-optimized GeoTIFF (one-row strips, no overviews), so this catalog hosts a COG copy with the same values, and the 2015 item's `data` asset is that copy, on Source Cooperative, not Zenodo. Its grid also differs from the other files: 53,805 rows from 85.00 to -60.00 degrees latitude, not 90 to -90.
 
 ## Related collections
@@ -55,4 +55,4 @@ FROM read_parquet('https://data.source.coop/portolan-mirrors/global-human-modifi
 
 ## Provenance
 
-Zenodo's listing (size, md5) of each `PO` file and a range read of its header and 1/8 overview (`tools/fetch_cogs.py`).
+Zenodo's listing (size, md5) of each `PO` file and a range read of its header and 1/8 overview (`tools/fetch_cogs.py`); the 2015 file, which has no overviews, was copied whole and averaged over 8 x 8 pixels.

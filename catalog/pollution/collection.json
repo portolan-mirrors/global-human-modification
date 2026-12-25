@@ -128,7 +128,7 @@
    "resampling": "bilinear"
   },
   "rio-tiler": {
-   "title": "Pollution, 0 to 0.05 (magma_r; 0 transparent; for rio-tiler and titiler)",
+   "title": "Pollution, 0 to 0.05 (magma_r, NaN transparent, 0 the lightest colour; for rio-tiler and titiler)",
    "assets": [
     "data"
    ],
@@ -139,7 +139,7 @@
      0.05
     ]
    ],
-   "nodata": 0,
+   "nodata": "nan",
    "resampling": "bilinear"
   }
  },
@@ -317,8 +317,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 37711,
-   "file:checksum": "12200ccba8f0a78b76c940caacd28bd06c79d9e720859ef757a145de78ab06baf9c4"
+   "file:size": 37692,
+   "file:checksum": "1220769bc3bf0f741e03a2d098afc55ba8adf2c74ed557572bf42d148272faca59c4"
   },
   "overview": {
    "href": "./pollution-2022/overview.tif",

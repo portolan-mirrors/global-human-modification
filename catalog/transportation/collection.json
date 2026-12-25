@@ -46,7 +46,7 @@
    ],
    "url": "https://source.coop/portolan-mirrors/global-human-modification",
    "email": "nissim@radiant.earth",
-   "description": "documentation. The GeoTIFFs stay on Zenodo."
+   "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The GeoTIFFs stay on Zenodo."
   }
  ],
  "contacts": [
@@ -128,7 +128,7 @@
    "resampling": "bilinear"
   },
   "rio-tiler": {
-   "title": "Transportation and service corridors, 0 to 0.65 (viridis_r; 0 transparent; for rio-tiler and titiler)",
+   "title": "Transportation and service corridors, 0 to 0.65 (viridis_r, NaN transparent, 0 the lightest colour; for rio-tiler and titiler)",
    "assets": [
     "data"
    ],
@@ -139,7 +139,7 @@
      0.65
     ]
    ],
-   "nodata": 0,
+   "nodata": "nan",
    "resampling": "bilinear"
   }
  },
@@ -317,8 +317,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 37639,
-   "file:checksum": "12201145d871eb074bf6d7ab2395d40e81cf18458296edc938865cdb993d2b051f8c"
+   "file:size": 37619,
+   "file:checksum": "1220ec64fcc37db8bb9c62bce840993dde581253e9636e7d57e1b6e09e486f8522a2"
   },
   "overview": {
    "href": "./transportation-2022/overview.tif",

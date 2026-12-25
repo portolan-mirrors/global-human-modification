@@ -32,7 +32,7 @@ def read(url):
 
 a = read("https://zenodo.org/api/records/16907328/files/HMv20240801_2005c_FR.tif/content")
 b = read("https://zenodo.org/api/records/16907328/files/HMv20240801_2020c_FR.tif/content")
-share = lambda x: round(100 * float(np.nanmean(x > 0)), 1)
+share = lambda x: round(100 * float((x[np.isfinite(x)] > 0).mean()), 1)
 print(share(a), share(b))
 ```
 
@@ -47,7 +47,7 @@ FROM read_parquet('https://data.source.coop/portolan-mirrors/global-human-modifi
 ## Quirks
 
 - Ramp: 0 to 0.3, YlGn (pale yellow for a trace to dark green), 0 transparent; the maximum is the 98th percentile of modified pixels over all epochs, rounded up to 0.05.
-- Statistics are unweighted pixel means of the 1/8 overview; they run 4 % to 16 % below the paper's Table 5 means.
+- Statistics are unweighted pixel means of the 1/8 overview; for 2005, 2010, 2015, 2020, 2022, 4 % to 16 % below the paper's Table 5 means; the paper's other means are below 0.0001 or blank, too small to compare.
 - Every pixel is 0 in 1990, 1995, 2000 (measured): the paper's Table 5 prints a dash for these years, "data were not available for those time periods". Do not read 0 there as "no logging".
 
 ## Related collections

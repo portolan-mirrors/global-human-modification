@@ -85,7 +85,7 @@
     "resampling": "bilinear"
    },
    "rio-tiler": {
-    "title": "Pollution, 0 to 0.05 (magma_r; 0 transparent; for rio-tiler and titiler)",
+    "title": "Pollution, 0 to 0.05 (magma_r, NaN transparent, 0 the lightest colour; for rio-tiler and titiler)",
     "assets": [
      "data"
     ],
@@ -96,7 +96,7 @@
       0.05
      ]
     ],
-    "nodata": 0,
+    "nodata": "nan",
     "resampling": "bilinear"
    }
   },

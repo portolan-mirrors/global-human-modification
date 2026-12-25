@@ -154,7 +154,7 @@ RECIPES = {
     "biological-resource-use": {
         "ask": "Share of the window touched by logging at all (value above 0), 2005 and 2020",
         "epochs": [2005, 2020],
-        "code": ["share = lambda x: round(100 * float(np.nanmean(x > 0)), 1)",
+        "code": ["share = lambda x: round(100 * float((x[np.isfinite(x)] > 0).mean()), 1)",
                  "print(share(a), share(b))"],
     },
     "built-up": {
@@ -164,11 +164,12 @@ RECIPES = {
         "code": ["print(int((a > 0.7).sum()), int((b > 0.7).sum()))"],
     },
     "energy-mining": {
-        "ask": "The 2022 map's strongest energy and mining values in the window, with their "
-               "share of the window (the change series barely records this class)",
+        "ask": "The 2022 map's strongest energy and mining value in the window, and the "
+               "share of its mapped pixels above 0.1 (the change series barely records this "
+               "class)",
         "epochs": [2022],
-        "code": ["print(round(float(np.nanmax(a)), 3), "
-                 "round(100 * float(np.nanmean(a > 0.1)), 1))"],
+        "code": ["v = a[np.isfinite(a)]",
+                 "print(round(float(v.max()), 3), round(100 * float((v > 0.1).mean()), 1))"],
     },
     "human-accessibility": {
         "ask": "Median and 90th percentile of human accessibility in the window, 2022",

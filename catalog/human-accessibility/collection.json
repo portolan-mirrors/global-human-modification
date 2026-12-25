@@ -46,7 +46,7 @@
    ],
    "url": "https://source.coop/portolan-mirrors/global-human-modification",
    "email": "nissim@radiant.earth",
-   "description": "documentation. The GeoTIFFs stay on Zenodo."
+   "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The GeoTIFFs stay on Zenodo."
   }
  ],
  "contacts": [
@@ -128,7 +128,7 @@
    "resampling": "bilinear"
   },
   "rio-tiler": {
-   "title": "Human accessibility, 0 to 0.1 (viridis_r; 0 transparent; for rio-tiler and titiler)",
+   "title": "Human accessibility, 0 to 0.1 (viridis_r, NaN transparent, 0 the lightest colour; for rio-tiler and titiler)",
    "assets": [
     "data"
    ],
@@ -139,7 +139,7 @@
      0.1
     ]
    ],
-   "nodata": 0,
+   "nodata": "nan",
    "resampling": "bilinear"
   }
  },
@@ -317,8 +317,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 37402,
-   "file:checksum": "1220de94f8ab080aebadbd654e4e6f9bc831abf0d9882d8806d4d5c9faf128f7f10f"
+   "file:size": 37380,
+   "file:checksum": "122018b8636794acf31458112e43ce2270007ddfb508296ac392f4486c00d2ef9706"
   },
   "overview": {
    "href": "./human-accessibility-2022/overview.tif",

@@ -46,7 +46,7 @@
    ],
    "url": "https://source.coop/portolan-mirrors/global-human-modification",
    "email": "nissim@radiant.earth",
-   "description": "documentation. The GeoTIFFs stay on Zenodo."
+   "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The GeoTIFFs stay on Zenodo."
   }
  ],
  "contacts": [
@@ -128,7 +128,7 @@
    "resampling": "bilinear"
   },
   "rio-tiler": {
-   "title": "Natural systems modification, 0 to 0.8 (viridis_r; 0 transparent; for rio-tiler and titiler)",
+   "title": "Natural systems modification, 0 to 0.8 (viridis_r, NaN transparent, 0 the lightest colour; for rio-tiler and titiler)",
    "assets": [
     "data"
    ],
@@ -139,7 +139,7 @@
      0.8
     ]
    ],
-   "nodata": 0,
+   "nodata": "nan",
    "resampling": "bilinear"
   }
  },
@@ -317,8 +317,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 37666,
-   "file:checksum": "1220c9fce6f78817435064a102611443f74a5f7ef7bb89ba643c2ca168221b1c7a91"
+   "file:size": 37646,
+   "file:checksum": "1220522a69b25ff407c7dca9daff15e8ab9d18d1c8978baca7e6bdfb90ee4b095f74"
   },
   "overview": {
    "href": "./natural-systems-modification-2022/overview.tif",

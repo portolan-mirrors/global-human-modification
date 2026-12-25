@@ -46,7 +46,7 @@
    ],
    "url": "https://source.coop/portolan-mirrors/global-human-modification",
    "email": "nissim@radiant.earth",
-   "description": "documentation. The GeoTIFFs stay on Zenodo."
+   "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The GeoTIFFs stay on Zenodo."
   }
  ],
  "contacts": [
@@ -128,7 +128,7 @@
    "resampling": "bilinear"
   },
   "rio-tiler": {
-   "title": "Residential, commercial and recreation areas, 0 to 1 (magma_r; 0 transparent; for rio-tiler and titiler)",
+   "title": "Residential, commercial and recreation areas, 0 to 1 (magma_r, NaN transparent, 0 the lightest colour; for rio-tiler and titiler)",
    "assets": [
     "data"
    ],
@@ -139,7 +139,7 @@
      1.0
     ]
    ],
-   "nodata": 0,
+   "nodata": "nan",
    "resampling": "bilinear"
   }
  },
@@ -317,8 +317,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 37625,
-   "file:checksum": "1220339b5f56a8839cb5b8302e3d9f9d5609b5a78b828651b9ad1dffaf5b55fda840"
+   "file:size": 37606,
+   "file:checksum": "12200ccb5530a6ec5e027a1a5588c8e7b66829ddf44c04512c98bbba83cd187153d2"
   },
   "overview": {
    "href": "./built-up-2022/overview.tif",

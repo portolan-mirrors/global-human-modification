@@ -26,8 +26,10 @@ eight threat classes.
 | `tests/` | The gates CI runs |
 | `docs/conformance.md` | Validator findings this catalog accepts (none) |
 
-The 72 COGs (about 228 GB) are linked in place on Zenodo, which answers
-cross-origin range requests. The bucket holds the STAC JSON, one
+The 72 GeoTIFFs (about 228 GB) are linked in place on Zenodo, which answers
+cross-origin range requests, except pollution 2015: Zenodo's file is striped,
+not a COG, so the bucket hosts a checked COG copy (2.3 GB) and the item links
+Zenodo's file as its source. The bucket also holds the STAC JSON, one
 stac-geoparquet item index per collection, an RGBA web overview per item,
 styles, thumbnails and documentation. The repository's [AGENTS.md](AGENTS.md)
 has the rebuild, publish and validation commands.

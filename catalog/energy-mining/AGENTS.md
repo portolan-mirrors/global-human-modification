@@ -9,13 +9,13 @@ Items `energy-mining-<year>`, `ghm:threat` = `EX`; files `HMv20240801_<year>c_EX
 ## Reading the values
 
 - Inside the class: Oil & gas production (3.1), Mining & quarrying (3.2), Renewable energy (3.3).
-- The paper's global mean goes from 0.000010 in 2015 to 0.000020 in 2020 (+100 %); 0.0015 on the 2022 map.
+- The paper's global mean goes from 0.0000 in 1990 to 0.000020 in 2020; 0.0015 on the 2022 map.
 - The overview maximum ranges from 0.527 to 0.958 across epochs.
 - 0.01 % of mapped pixels are above 0 in 2020, against 0.0 % in 1990; on the 2022 map, 0.3 %.
 
 ## Recipes
 
-The 2022 map's strongest energy and mining values in the window, with their share of the window (the change series barely records this class) (the Athabasca oil sands, Alberta, Canada):
+The 2022 map's strongest energy and mining value in the window, and the share of its mapped pixels above 0.1 (the change series barely records this class) (the Athabasca oil sands, Alberta, Canada):
 
 ```python
 from osgeo import gdal
@@ -31,7 +31,8 @@ def read(url):
     return ds.GetRasterBand(1).ReadAsArray()
 
 a = read("https://zenodo.org/api/records/14502573/files/HMv20240801_2022s_EX_300.tif/content")
-print(round(float(np.nanmax(a)), 3), round(100 * float(np.nanmean(a > 0.1)), 1))
+v = a[np.isfinite(a)]
+print(round(float(v.max()), 3), round(100 * float((v > 0.1).mean()), 1))
 ```
 
 Per-epoch statistics from the index (DuckDB lists are 1-based):
@@ -45,7 +46,7 @@ FROM read_parquet('https://data.source.coop/portolan-mirrors/global-human-modifi
 ## Quirks
 
 - Ramp: 0 to 0.85, reversed magma (pale yellow for a trace, through orange, pink and purple, to black), 0 transparent; the maximum is the 98th percentile of modified pixels over all epochs, rounded up to 0.05.
-- Statistics are unweighted pixel means of the 1/8 overview; they run 3 % to 3 % below the paper's Table 5 means.
+- Statistics are unweighted pixel means of the 1/8 overview; for 2022, 3 % below the paper's Table 5 mean; the paper's other means are below 0.0001 or blank, too small to compare.
 - In every epoch of the change series the global mean stays below 0.0001 (Table 5: 0.0000 in 1990, 0.000020 in 2020) against 0.0015 in 2022: most of this class's inputs exist only for the current year (the paper's Table 1 marks no time series for them).
 
 ## Related collections

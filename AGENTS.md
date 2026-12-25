@@ -38,10 +38,14 @@ map, overall and eight threat classes), published to Source Cooperative at
 Tracking issue: [portolan-data#135](https://github.com/portolan-sdi/portolan-data/issues/135).
 Contact: nissim@radiant.earth.
 
-The 72 COGs (about 228 GB) stay on Zenodo, linked in place: Zenodo answers
-cross-origin range requests, but serves well under 1 MB/s to one reader, so
-copying them is neither cheap nor needed. The bucket holds metadata, item
-indexes, overviews (about 2.4 km RGBA), styles and thumbnails.
+The 72 GeoTIFFs (about 228 GB) stay on Zenodo, linked in place: Zenodo
+answers cross-origin range requests, but serves well under 1 MB/s to one
+reader, so copying them is neither cheap nor needed. The one exception is
+`HMv20240801_2015c_PO.tif` (pollution 2015), which is striped, not a COG:
+`tools/fetch_cogs.py` downloads it whole, checks its md5 and writes a COG
+copy to `work/hosted/`, published as `pollution/pollution-2015/data.tif`.
+The bucket holds that copy, metadata, item indexes, overviews (about 2.4 km
+RGBA), styles and thumbnails.
 
 ### Be gentle with Zenodo
 
