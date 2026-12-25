@@ -131,3 +131,105 @@ PLACES = {
     "pollution": ("Delhi, India", [76.9, 28.9, 77.4, 28.4]),
     "transportation": ("the Ruhr, Germany", [6.8, 51.7, 7.3, 51.2]),
 }
+
+# One recipe per collection, each asking a different question of its place
+# (PLACES). ``epochs``: the years whose COGs the code reads, bound in order
+# to the names a, b; ``code``: the body after ``a = read(URL_A)`` (and b), and
+# its last line prints the answer. Written by this mirror, not the paper.
+RECIPES = {
+    "overall": {
+        "ask": "Share of the window in each of the paper's five classes, 2022",
+        "epochs": [2022],
+        "code": [
+            "v = a[np.isfinite(a)]",
+            "counts, _ = np.histogram(v, bins=[0, 0.01, 0.1, 0.4, 0.7, 1.0001])",
+            "print([round(100 * c / v.size, 1) for c in counts])",
+        ],
+    },
+    "agriculture": {
+        "ask": "Mean agricultural modification of the window, 1990 and 2020",
+        "epochs": [1990, 2020],
+        "code": ["print(round(float(np.nanmean(a)), 4), round(float(np.nanmean(b)), 4))"],
+    },
+    "biological-resource-use": {
+        "ask": "Share of the window touched by logging at all (value above 0), 2005 and 2020",
+        "epochs": [2005, 2020],
+        "code": ["share = lambda x: round(100 * float(np.nanmean(x > 0)), 1)",
+                 "print(share(a), share(b))"],
+    },
+    "built-up": {
+        "ask": "Pixels of the window at very high built-up modification (above 0.7), 1990 "
+               "and 2020",
+        "epochs": [1990, 2020],
+        "code": ["print(int((a > 0.7).sum()), int((b > 0.7).sum()))"],
+    },
+    "energy-mining": {
+        "ask": "The 2022 map's strongest energy and mining values in the window, with their "
+               "share of the window (the change series barely records this class)",
+        "epochs": [2022],
+        "code": ["print(round(float(np.nanmax(a)), 3), "
+                 "round(100 * float(np.nanmean(a > 0.1)), 1))"],
+    },
+    "human-accessibility": {
+        "ask": "Median and 90th percentile of human accessibility in the window, 2022",
+        "epochs": [2022],
+        "code": ["print([round(float(q), 4) for q in np.nanpercentile(a, [50, 90])])"],
+    },
+    "natural-systems-modification": {
+        "ask": "Pixels of the window modified by dams and reservoirs, 1990 and 2020",
+        "epochs": [1990, 2020],
+        "code": ["print(int((a > 0).sum()), int((b > 0).sum()))"],
+    },
+    "pollution": {
+        "ask": "Mean pollution value of the window, 2015 (the hosted COG copy) and 2020",
+        "epochs": [2015, 2020],
+        "code": ["print(round(float(np.nanmean(a)), 4), round(float(np.nanmean(b)), 4))"],
+    },
+    "transportation": {
+        "ask": "How much of the window's transportation modification sits on pixels above "
+               "0.4, 2022",
+        "epochs": [2022],
+        "code": ["v = np.nan_to_num(a)",
+                 "print(round(100 * float(v[v > 0.4].sum() / v.sum()), 1))"],
+    },
+}
+
+# Verbatim from the paper's Methods section for each threat class (and, for
+# the overall index, its "Data caveats, limitations, and appropriate use").
+QUOTES = {
+    "overall": (
+        "To make comparisons to other area-based statistics, such as the number of square "
+        "kilometers of built-up lands derived from a land cover map, we recommend converting "
+        "the raw H values to a measure of area, which requires specifying a value to threshold "
+        "H values to classes ... Because estimates of area are sensitive to the threshold "
+        "values, we recommend using sensitivity analyses"),
+    "built-up": (
+        "The GHSL data provide information on structures only (buildings, etc.) while the WC "
+        "and GISA maps also include non-building built-up areas, such as roads and parking "
+        "lots."),
+    "agriculture": (
+        "Note that activities associated with timber harvest (e.g., clear cut) are included "
+        "in the biological resource use threat (see below)."),
+    "energy-mining": (
+        "The primary component threats in the energy production & mining threat class are "
+        "oil & gas extraction (3.1), mining & quarrying; (3.2), and renewable-energy (power "
+        "plant production; 3.3)."),
+    "transportation": (
+        "We mapped two threats associated with the transportation & service corridors class "
+        "(4), including roads & railways threat (4.1) and utility infrastructure & service "
+        "lines (4.2)."),
+    "biological-resource-use": (
+        "We simplified the calculation to ignore forest regrowth, because data were available "
+        "only since 2001 and because of the broad variation of growth rates."),
+    "human-accessibility": (
+        "Human activities (termed \"intrusions\" in the threat taxonomy) themselves are an "
+        "important threat to biological diversity that include various human activities and "
+        "uses that do not result in land cover transformation"),
+    "natural-systems-modification": (
+        "We buffered the reservoir polygons by 1 km and then masked them using the ESA "
+        "watermask v4 ... We excluded Lake Victoria (Africa) as a reservoir based on expert "
+        "regional feedback."),
+    "pollution": (
+        "Data on garbage/solid waste was used only in the ~2022 dataset, while air pollution "
+        "was used in both the time-series and ~2022 datasets."),
+}

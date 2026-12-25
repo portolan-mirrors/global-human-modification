@@ -46,7 +46,7 @@
    ],
    "url": "https://source.coop/portolan-mirrors/global-human-modification",
    "email": "nissim@radiant.earth",
-   "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The GeoTIFFs stay on Zenodo."
+   "description": "documentation. The GeoTIFFs stay on Zenodo."
   }
  ],
  "contacts": [
@@ -122,6 +122,21 @@
     [
      1.0,
      0
+    ]
+   ],
+   "nodata": 0,
+   "resampling": "bilinear"
+  },
+  "rio-tiler": {
+   "title": "Residential, commercial and recreation areas, 0 to 1 (magma_r; 0 transparent; for rio-tiler and titiler)",
+   "assets": [
+    "data"
+   ],
+   "colormap_name": "magma_r",
+   "rescale": [
+    [
+     0,
+     1.0
     ]
    ],
    "nodata": 0,
@@ -302,8 +317,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 34911,
-   "file:checksum": "1220bb8d43b0dcef0d905b7e00742e350bccbf772b9d12a48debb2677a211c83c070"
+   "file:size": 37625,
+   "file:checksum": "1220339b5f56a8839cb5b8302e3d9f9d5609b5a78b828651b9ad1dffaf5b55fda840"
   },
   "overview": {
    "href": "./built-up-2022/overview.tif",
@@ -354,7 +369,7 @@
     {
      "name": "alpha",
      "data_type": "uint8",
-     "description": "255 where the source value is a number, 0 where it is NaN"
+     "description": "255 where the source value is above 0, 0 where it is 0 or NaN"
     }
    ]
   },

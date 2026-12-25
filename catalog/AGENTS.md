@@ -9,12 +9,12 @@
 ## The data
 
 - One float32 band per COG: 0.0 is no modification, 1.0 full modification. Sea and unmapped land (Antarctica) are NaN, and the files declare no nodata value: use `np.nanmean`, or `WHERE NOT isnan(v)` style filters, never a sentinel.
-- EPSG:4326, pixel 0.0026949458523585646 degrees (300 m at the equator), grid origin -180.000823, 90.000412, so the grid overhangs the antimeridian by a fraction of a pixel. Pixel area shrinks with latitude: weight by `cos(lat)` for area shares.
+- EPSG:4326, pixel 0.0026949458523585646 degrees (300 m at the equator), grid origin -180.000823, 90.000412, so the grid overhangs the antimeridian by a fraction of a pixel. Pixel area shrinks with latitude: weight by `cos(lat)` for area shares. Exception: `pollution-2015` starts at latitude 85.00 and has 53,805 rows (to -60.00), so align it by coordinates, not by row.
 - The 2022 map uses newer inputs than the change series. The record: "do not calculate change with 1990-2020 datasets". Change means 1990 to 2020.
 
 ## Reading from Zenodo
 
-- `assets.data.href` is `https://zenodo.org/api/records/<record>/files/<name>/content`, which answers range requests with CORS. Set `GDAL_DISABLE_READDIR_ON_OPEN=EMPTY_DIR` and `CPL_VSIL_CURL_ALLOWED_EXTENSIONS=/content` or GDAL probes for sidecar files.
+- `assets.data.href` is `https://zenodo.org/api/records/<record>/files/<name>/content`, which answers range requests with CORS; for `pollution-2015` it is `https://data.source.coop/portolan-mirrors/global-human-modification/pollution/pollution-2015/data.tif`, a COG copy hosted here because Zenodo's file is not a COG. Set `GDAL_DISABLE_READDIR_ON_OPEN=EMPTY_DIR` and `CPL_VSIL_CURL_ALLOWED_EXTENSIONS=/content,.tif` (both URL forms) or GDAL probes for sidecar files.
 - Zenodo returns `X-RateLimit-Limit` and `Retry-After` headers and throttles heavy readers. Read windows, use one connection, and back off on HTTP 429.
 - For a picture at continental scale use the item's `overview` asset (Source Cooperative, Web Mercator, about 2.4 km).
 
@@ -48,7 +48,7 @@ import numpy as np
 
 gdal.UseExceptions()
 gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
-gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content")
+gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content,.tif")
 base = "https://data.source.coop/portolan-mirrors/global-human-modification"
 hrefs = dict(duckdb.sql(f"""
     SELECT collection, assets.data.href

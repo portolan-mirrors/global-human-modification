@@ -5,7 +5,8 @@ holds its header and one internal overview level (about 2.4 km per pixel).
 Output: ``work/overviews/<item>.tif``, an 8-bit RGBA COG in Web Mercator on the
 zoom 6 grid (16384 x 16384 pixels, about 2.4 km at the equator), coloured with
 the collection's ramp from tools/palettes.py, alpha 0 where the source is NaN
-(sea, and land outside the mapped area), each band's statistics embedded; and
+(sea, and land outside the mapped area) and, for a threat class, where it is
+0, each band's statistics embedded; and
 ``state/overviews/<item>.json`` with its digests and grid.
 
     python3 tools/make_overview.py                # every item missing or stale

@@ -1,16 +1,21 @@
 # Agent guide: Human modification by natural systems modification (300 m, 1990-2022)
 
-Shared facts (CRS, NaN, Zenodo limits, the change-series rule) are in the [catalog agent guide](../AGENTS.md). This page covers this collection.
+CRS, NaN, Zenodo limits and the change-series rule: [catalog agent guide](../AGENTS.md).
 
 ## Layout
 
-- One item per epoch, id `natural-systems-modification-<year>`; `ghm:epoch` is the year, `ghm:series` is `change` (1990-2020) or `static` (2022), `ghm:threat` is the records' code `NS`.
-- Asset `data`: the authors' file `HMv20240801_<year>c_NS.tif` (change series) or `HMv20240801_2022s_NS_300.tif` (2022 map) on Zenodo. Asset `overview`: an RGBA picture, not values.
-- The item index `https://data.source.coop/portolan-mirrors/global-human-modification/natural-systems-modification/items.parquet` has one row per item; `assets.data.href` is the COG.
+Items `natural-systems-modification-<year>`, `ghm:threat` = `NS`; files `HMv20240801_<year>c_NS.tif` and `HMv20240801_2022s_NS_300.tif`. Index: `https://data.source.coop/portolan-mirrors/global-human-modification/natural-systems-modification/items.parquet`.
+
+## Reading the values
+
+- Inside the class: Dams & water management/use (7.2).
+- The paper's global mean goes from 0.0020 in 1990 to 0.0021 in 2020 (+5 %); 0.0023 on the 2022 map.
+- No pixel of the overview exceeds 0.78 in any epoch: the class tops out there.
+- 0.3 % of mapped pixels are above 0 in 2020, against 0.3 % in 1990; on the 2022 map, 0.4 %.
 
 ## Recipes
 
-Change in the Three Gorges reservoir, China between 1990 and 2020 (same series, so comparable): two small range reads, printed as the window means.
+Pixels of the window modified by dams and reservoirs, 1990 and 2020 (the Three Gorges reservoir, China):
 
 ```python
 from osgeo import gdal
@@ -18,38 +23,35 @@ import numpy as np
 
 gdal.UseExceptions()
 gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
-gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content")
+gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content,.tif")
+BOX = [110.2, 31.2, 110.7, 30.7]   # the Three Gorges reservoir, China
 
-def window(url, box):
-    ds = gdal.Translate("", "/vsicurl/" + url, format="MEM", projWin=box)
+def read(url):
+    ds = gdal.Translate("", "/vsicurl/" + url, format="MEM", projWin=BOX)
     return ds.GetRasterBand(1).ReadAsArray()
 
-box = [110.2, 31.2, 110.7, 30.7]   # the Three Gorges reservoir, China
-old = window("https://zenodo.org/api/records/16907328/files/HMv20240801_1990c_NS.tif/content", box)
-new = window("https://zenodo.org/api/records/16907328/files/HMv20240801_2020c_NS.tif/content", box)
-print(round(float(np.nanmean(old)), 4), round(float(np.nanmean(new)), 4))
+a = read("https://zenodo.org/api/records/16907328/files/HMv20240801_1990c_NS.tif/content")
+b = read("https://zenodo.org/api/records/16907328/files/HMv20240801_2020c_NS.tif/content")
+print(int((a > 0).sum()), int((b > 0).sum()))
 ```
 
-Each epoch's statistics (over the 1/8 overview level), from the index; DuckDB lists are 1-based:
+Per-epoch statistics from the index (DuckDB lists are 1-based):
 
 ```sql
-SELECT id, "ghm:epoch" AS epoch,
-       assets.data.bands[1].statistics.mean AS mean,
+SELECT id, assets.data.bands[1].statistics.mean AS mean,
        assets.data.bands[1].statistics.maximum AS maximum
-FROM read_parquet('https://data.source.coop/portolan-mirrors/global-human-modification/natural-systems-modification/items.parquet')
-ORDER BY epoch;
+FROM read_parquet('https://data.source.coop/portolan-mirrors/global-human-modification/natural-systems-modification/items.parquet') ORDER BY id;
 ```
 
 ## Quirks
 
-- The display ramp (renders, overviews, styles) runs 0 to 0.8 in reversed viridis (yellow for a trace, through green and blue, to dark purple). `tools/make_overview.py` sets it from the 98th percentile of the modified pixels across epochs, rounded up to 0.05.
-- `bands[0].statistics` come from the 1/8 overview level, not the 300 m pixels, and are plain pixel means in EPSG:4326, where a pixel near the poles covers less ground than one at the equator; the paper's Table 5 means differ by +7 % to +11 % for this collection's epochs.
-- The colour ramp stops at 0.8, not 1, so that small values show; values above it take the top colour.
+- Ramp: 0 to 0.8, reversed viridis (yellow for a trace, through green and blue, to dark purple), 0 transparent; the maximum is the 98th percentile of modified pixels over all epochs, rounded up to 0.05.
+- Statistics are unweighted pixel means of the 1/8 overview; they run 7 % to 11 % above the paper's Table 5 means.
 
 ## Related collections
 
-- [`overall`](../overall/collection.json) combines this class with the other seven.
+[`overall`](../overall/collection.json) combines this class with the others; other threat classes: [`agriculture`](../agriculture/collection.json), [`energy-mining`](../energy-mining/collection.json).
 
 ## Provenance
 
-Item JSON from Zenodo's API record listings (md5 and size per file) and from each COG's header and one overview level, read by range with `tools/fetch_cogs.py`; overviews by `tools/make_overview.py`.
+Zenodo's listing (size, md5) of each `NS` file and a range read of its header and 1/8 overview (`tools/fetch_cogs.py`).

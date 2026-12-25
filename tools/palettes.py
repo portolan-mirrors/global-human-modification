@@ -7,9 +7,14 @@ only a few named ramps (``viridis``, ``magma``, ``ylgn``, ``rdylgn``,
 schema allows ``colormap`` only as an object (a value -> colour table), so a
 linear stop list for a continuous 0..1 value cannot be given there. Each
 collection therefore uses one of the browser's ramps, with ``rescale``.
-A ramp is reversed by a descending rescale (``[[vmax, 0]]``): the browser,
-like rio-tiler, maps v to (v - min) / (max - min), which runs from 1 at 0 to
-0 at vmax.
+A ramp is reversed by a descending rescale (``[[vmax, 0]]``): portolan-
+browser maps v to (v - min) / (max - min) without clipping first, which runs
+from 1 at 0 to 0 at vmax. rio-tiler (titiler) clips to [min, max] before
+rescaling, which a descending range collapses to one value, so a reversed
+collection also carries a second render, ``rio-tiler``, with an ascending
+range and the ``_r`` colormap name rio-tiler knows (``magma_r``,
+``viridis_r``). The default render is the browser's; that one is the
+fallback for other clients.
 
 * the overall index: ``viridis``, dark purple (unmodified) to yellow (fully
   modified); it covers all mapped land, so 0 keeps its colour;

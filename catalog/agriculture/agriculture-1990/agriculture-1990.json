@@ -46,7 +46,7 @@
  },
  "properties": {
   "title": "Agriculture, 1990 (change series)",
-  "description": "Human modification of terrestrial ecosystems by agricultural, nominal year 1990, 300 m. Part of the 1990-2020 change series: the record calls it \"consistent for the change datasets for 1990-2020\".",
+  "description": "Human modification of terrestrial ecosystems by agriculture, nominal year 1990, 300 m. Part of the 1990-2020 change series: the record calls it \"consistent for the change datasets for 1990-2020\".",
   "datetime": null,
   "start_datetime": "1990-01-01T00:00:00Z",
   "end_datetime": "1990-12-31T23:59:59Z",
@@ -151,7 +151,7 @@
    "bands": [
     {
      "name": "hm_ag",
-     "description": "Human modification, agricultural (0.0 to 1.0)",
+     "description": "Human modification, agriculture (0.0 to 1.0)",
      "data_type": "float32",
      "statistics": {
       "minimum": 0.0,
@@ -211,7 +211,7 @@
     {
      "name": "alpha",
      "data_type": "uint8",
-     "description": "255 where the source value is a number, 0 where it is NaN"
+     "description": "255 where the source value is above 0, 0 where it is 0 or NaN"
     }
    ]
   }

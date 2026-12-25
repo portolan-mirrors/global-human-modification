@@ -1,16 +1,20 @@
 # Agent guide: Human modification, all threats combined (300 m, 1990-2022)
 
-Shared facts (CRS, NaN, Zenodo limits, the change-series rule) are in the [catalog agent guide](../AGENTS.md). This page covers this collection.
+CRS, NaN, Zenodo limits and the change-series rule: [catalog agent guide](../AGENTS.md).
 
 ## Layout
 
-- One item per epoch, id `overall-<year>`; `ghm:epoch` is the year, `ghm:series` is `change` (1990-2020) or `static` (2022), `ghm:threat` is the records' code `AA`.
-- Asset `data`: the authors' file `HMv20240801_<year>c_AA.tif` (change series) or `HMv20240801_2022s_AA_300.tif` (2022 map) on Zenodo. Asset `overview`: an RGBA picture, not values.
-- The item index `https://data.source.coop/portolan-mirrors/global-human-modification/overall/items.parquet` has one row per item; `assets.data.href` is the COG.
+Items `overall-<year>`, `ghm:threat` = `AA`; files `HMv20240801_<year>c_AA.tif` and `HMv20240801_2022s_AA_300.tif`. Index: `https://data.source.coop/portolan-mirrors/global-human-modification/overall/items.parquet`.
+
+## Reading the values
+
+- The paper's global mean goes from 0.0881 in 1990 to 0.1030 in 2020 (+17 %); 0.1120 on the 2022 map.
+- Every epoch reaches 1.0, full modification, somewhere.
+- 98.9 % of mapped pixels are above 0 in 2020, against 98.3 % in 1990; on the 2022 map, 99.6 %.
 
 ## Recipes
 
-Change in the Pearl River Delta, China between 1990 and 2020 (same series, so comparable): two small range reads, printed as the window means.
+Share of the window in each of the paper's five classes, 2022 (the Pearl River Delta, China):
 
 ```python
 from osgeo import gdal
@@ -18,39 +22,38 @@ import numpy as np
 
 gdal.UseExceptions()
 gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
-gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content")
+gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content,.tif")
+BOX = [113.0, 23.3, 113.5, 22.8]   # the Pearl River Delta, China
 
-def window(url, box):
-    ds = gdal.Translate("", "/vsicurl/" + url, format="MEM", projWin=box)
+def read(url):
+    ds = gdal.Translate("", "/vsicurl/" + url, format="MEM", projWin=BOX)
     return ds.GetRasterBand(1).ReadAsArray()
 
-box = [113.0, 23.3, 113.5, 22.8]   # the Pearl River Delta, China
-old = window("https://zenodo.org/api/records/16907328/files/HMv20240801_1990c_AA.tif/content", box)
-new = window("https://zenodo.org/api/records/16907328/files/HMv20240801_2020c_AA.tif/content", box)
-print(round(float(np.nanmean(old)), 4), round(float(np.nanmean(new)), 4))
+a = read("https://zenodo.org/api/records/14502573/files/HMv20240801_2022s_AA_300.tif/content")
+v = a[np.isfinite(a)]
+counts, _ = np.histogram(v, bins=[0, 0.01, 0.1, 0.4, 0.7, 1.0001])
+print([round(100 * c / v.size, 1) for c in counts])
 ```
 
-Each epoch's statistics (over the 1/8 overview level), from the index; DuckDB lists are 1-based:
+Per-epoch statistics from the index (DuckDB lists are 1-based):
 
 ```sql
-SELECT id, "ghm:epoch" AS epoch,
-       assets.data.bands[1].statistics.mean AS mean,
+SELECT id, assets.data.bands[1].statistics.mean AS mean,
        assets.data.bands[1].statistics.maximum AS maximum
-FROM read_parquet('https://data.source.coop/portolan-mirrors/global-human-modification/overall/items.parquet')
-ORDER BY epoch;
+FROM read_parquet('https://data.source.coop/portolan-mirrors/global-human-modification/overall/items.parquet') ORDER BY id;
 ```
 
 ## Quirks
 
-- The display ramp (renders, overviews, styles) runs 0 to 1 in viridis (dark purple for unmodified land, through blue and green, to yellow).
-- `bands[0].statistics` come from the 1/8 overview level, not the 300 m pixels, and are plain pixel means in EPSG:4326, where a pixel near the poles covers less ground than one at the equator; the paper's Table 5 means differ by -9 % to -8 % for this collection's epochs.
-- This is the cumulative index, not the sum of the eight classes: the paper combines threats so that it "minimizes confounding effects caused by double-counting similar datasets".
-- The authors' summary tables are the collection assets `summary-stats-change` and `summary-stats-static` (zips on Zenodo).
+- Ramp: 0 to 1, viridis (dark purple for unmodified land, through blue and green, to yellow).
+- Statistics are unweighted pixel means of the 1/8 overview; they run 8 % to 9 % below the paper's Table 5 means.
+- Not the sum of the classes: threats are combined to avoid "double-counting similar datasets".
+- The authors' summary tables: collection assets `summary-stats-change` and `summary-stats-static` (zips on Zenodo).
 
 ## Related collections
 
-- The eight threat classes are sibling collections of this catalog; see the [catalog README](../README.md).
+The eight threat classes, listed in the [catalog README](../README.md), are its components.
 
 ## Provenance
 
-Item JSON from Zenodo's API record listings (md5 and size per file) and from each COG's header and one overview level, read by range with `tools/fetch_cogs.py`; overviews by `tools/make_overview.py`.
+Zenodo's listing (size, md5) of each `AA` file and a range read of its header and 1/8 overview (`tools/fetch_cogs.py`).

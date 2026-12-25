@@ -46,7 +46,7 @@
    ],
    "url": "https://source.coop/portolan-mirrors/global-human-modification",
    "email": "nissim@radiant.earth",
-   "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The GeoTIFFs stay on Zenodo."
+   "description": "documentation. The GeoTIFFs stay on Zenodo."
   }
  ],
  "contacts": [
@@ -122,6 +122,21 @@
     [
      0.65,
      0
+    ]
+   ],
+   "nodata": 0,
+   "resampling": "bilinear"
+  },
+  "rio-tiler": {
+   "title": "Transportation and service corridors, 0 to 0.65 (viridis_r; 0 transparent; for rio-tiler and titiler)",
+   "assets": [
+    "data"
+   ],
+   "colormap_name": "viridis_r",
+   "rescale": [
+    [
+     0,
+     0.65
     ]
    ],
    "nodata": 0,
@@ -302,8 +317,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 34907,
-   "file:checksum": "1220acb9a417a5f1ade03f61eef8510f6dcf61621d2ac97c3a57d9a2d820b9ab7451"
+   "file:size": 37639,
+   "file:checksum": "12201145d871eb074bf6d7ab2395d40e81cf18458296edc938865cdb993d2b051f8c"
   },
   "overview": {
    "href": "./transportation-2022/overview.tif",
@@ -354,7 +369,7 @@
     {
      "name": "alpha",
      "data_type": "uint8",
-     "description": "255 where the source value is a number, 0 where it is NaN"
+     "description": "255 where the source value is above 0, 0 where it is 0 or NaN"
     }
    ]
   },

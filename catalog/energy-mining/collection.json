@@ -46,7 +46,7 @@
    ],
    "url": "https://source.coop/portolan-mirrors/global-human-modification",
    "email": "nissim@radiant.earth",
-   "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The GeoTIFFs stay on Zenodo."
+   "description": "documentation. The GeoTIFFs stay on Zenodo."
   }
  ],
  "contacts": [
@@ -122,6 +122,21 @@
     [
      0.85,
      0
+    ]
+   ],
+   "nodata": 0,
+   "resampling": "bilinear"
+  },
+  "rio-tiler": {
+   "title": "Energy production and mining, 0 to 0.85 (magma_r; 0 transparent; for rio-tiler and titiler)",
+   "assets": [
+    "data"
+   ],
+   "colormap_name": "magma_r",
+   "rescale": [
+    [
+     0,
+     0.85
     ]
    ],
    "nodata": 0,
@@ -302,8 +317,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 34771,
-   "file:checksum": "1220f234bc58ade3dacd4b32a50cccd1d170e6f836597df6f88217d1535525b51cde"
+   "file:size": 37489,
+   "file:checksum": "122035b3237f0e221bd5d2073085599d21c61fff2338367c1baddf95557bd89638bc"
   },
   "overview": {
    "href": "./energy-mining-2022/overview.tif",
@@ -354,7 +369,7 @@
     {
      "name": "alpha",
      "data_type": "uint8",
-     "description": "255 where the source value is a number, 0 where it is NaN"
+     "description": "255 where the source value is above 0, 0 where it is 0 or NaN"
     }
    ]
   },

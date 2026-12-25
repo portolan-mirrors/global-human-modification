@@ -14,13 +14,13 @@ import re
 NAME_RE = re.compile(r"^HMv(?P<version>\d{8})_(?P<year>\d{4})(?P<series>[cs])_(?P<code>[A-Z]{2})"
                      r"(?:_(?P<res>\d+))?\.tif$")
 
-# Collection id, title and the record's own gloss for each code, in the order
+# Collection id, title and the record's own gloss (as a noun) for each code, in the order
 # the records list them (AA first). "HI=human accessibility (HA and HI are
 # interchangeable)" is the records' wording.
 LAYERS = {
     "AA": ("overall", "Overall human modification (all threats combined)",
            "all threats combined"),
-    "AG": ("agriculture", "Agriculture", "agricultural"),
+    "AG": ("agriculture", "Agriculture", "agriculture"),   # the records: "agricultural"
     "BU": ("built-up", "Residential, commercial and recreation areas",
            "residential, commercial and recreation areas"),
     "EX": ("energy-mining", "Energy production and mining", "energy production and mining"),

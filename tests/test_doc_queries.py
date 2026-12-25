@@ -66,13 +66,13 @@ GDAL_GENTLE = {
     "GDAL_HTTP_RETRY_DELAY": "30",
     "GDAL_HTTP_USERAGENT": "portolan-mirrors-global-human-modification-docs-check/1.0",
 }
-PAUSE = 15   # seconds after a recipe that read from Zenodo
+PAUSE = 15   # seconds after a recipe that opened a remote COG
 
 
 def run_python(code: str) -> list[str]:
     proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                           timeout=900, env={**os.environ, **GDAL_GENTLE})
-    if "zenodo.org" in code:
+    if "/vsicurl/" in code:   # it read COGs, from Zenodo or by an index's hrefs
         time.sleep(PAUSE)
     if proc.returncode != 0:
         raise RuntimeError(proc.stderr.strip().splitlines()[-1] if proc.stderr else "failed")

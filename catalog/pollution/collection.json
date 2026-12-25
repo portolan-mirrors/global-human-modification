@@ -13,7 +13,7 @@
  ],
  "id": "pollution",
  "title": "Human modification by pollution (300 m, 1990-2022)",
- "description": "The pollution threat class (IUCN class 9) of Theobald et al. (2025)'s human modification index, at 300 m for every land pixel except Antarctica, from 0.0 (unmodified) to 1.0 (fully modified). One item per epoch: 7 epochs of the 1990-2020 change series and the 2022 map, which the authors say not to compare with the series. The GeoTIFFs stay on [Zenodo](https://zenodo.org/records/16907328); this mirror adds the item JSON, an item index, web overviews and documentation. Read the [agent guide](AGENTS.md) before scripting reads: Zenodo throttles heavy readers.",
+ "description": "The pollution threat class (IUCN class 9) of Theobald et al. (2025)'s human modification index, at 300 m for every land pixel except Antarctica, from 0.0 (unmodified) to 1.0 (fully modified). One item per epoch: 7 epochs of the 1990-2020 change series and the 2022 map, which the authors say not to compare with the series. The GeoTIFFs stay on [Zenodo](https://zenodo.org/records/16907328) (except 2015: Zenodo's file is not a COG, so this mirror hosts a COG copy); this mirror adds the item JSON, an item index, web overviews and documentation. Read the [agent guide](AGENTS.md) before scripting reads: Zenodo throttles heavy readers.",
  "keywords": [
   "human modification",
   "human pressure",
@@ -46,7 +46,7 @@
    ],
    "url": "https://source.coop/portolan-mirrors/global-human-modification",
    "email": "nissim@radiant.earth",
-   "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The GeoTIFFs stay on Zenodo."
+   "description": "Maintains this mirror's STAC items, item index, overviews and documentation, and a COG copy of the one upstream file that is not a COG. The other GeoTIFFs stay on Zenodo."
   }
  ],
  "contacts": [
@@ -126,6 +126,21 @@
    ],
    "nodata": 0,
    "resampling": "bilinear"
+  },
+  "rio-tiler": {
+   "title": "Pollution, 0 to 0.05 (magma_r; 0 transparent; for rio-tiler and titiler)",
+   "assets": [
+    "data"
+   ],
+   "colormap_name": "magma_r",
+   "rescale": [
+    [
+     0,
+     0.05
+    ]
+   ],
+   "nodata": 0,
+   "resampling": "bilinear"
   }
  },
  "item_assets": {
@@ -135,7 +150,7 @@
     "data",
     "visual"
    ],
-   "title": "Human modification, 300 m (COG on Zenodo)",
+   "title": "Human modification, 300 m (COG)",
    "data_type": "float32",
    "raster:spatial_resolution": 300
   },
@@ -302,8 +317,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 35010,
-   "file:checksum": "12205e96fd5ad9affdcef09a4ffebfa1c84c1764d33a5f703a8ed00732f82907b5e6"
+   "file:size": 37711,
+   "file:checksum": "12200ccba8f0a78b76c940caacd28bd06c79d9e720859ef757a145de78ab06baf9c4"
   },
   "overview": {
    "href": "./pollution-2022/overview.tif",
@@ -354,7 +369,7 @@
     {
      "name": "alpha",
      "data_type": "uint8",
-     "description": "255 where the source value is a number, 0 where it is NaN"
+     "description": "255 where the source value is above 0, 0 where it is 0 or NaN"
     }
    ]
   },

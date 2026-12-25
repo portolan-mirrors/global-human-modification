@@ -37,7 +37,7 @@ The paper validates the 2022 map against the Global Land Use Emergent Dataset: "
 - the paper's Data Records section: "The human modification datasets are licensed under CC BY 4.0" ([PMC copy](https://pmc.ncbi.nlm.nih.gov/articles/PMC11985953/));
 - Google's [Earth Engine catalog page](https://developers.google.com/earth-engine/datasets/catalog/TNC_HM_v3_90m_s) for the 2022 90 m assets lists "CC-BY-4.0", and the [GEE Community Catalog v3 page](https://gee-community-catalog.org/projects/ghm-v3/) says "CC BY 4.0".
 
-The CC BY-SA 4.0 reported for this data comes from the [GEE community page for gHM v1.5](https://samapriya.github.io/awesome-gee-community-datasets/projects/ghm/), an earlier version of the dataset, not this one. The authors' own statements agree on CC BY 4.0, so this mirror uses it.
+CC BY-SA 4.0 has also been reported for this data. The only page found to say so was a GEE community catalog page for gHM v1.5, an earlier version of the dataset (it showed in a web search in December 2026, but its address, `samapriya.github.io/awesome-gee-community-datasets/projects/ghm/`, no longer resolves). Every source for v3, the authors' own included, says CC BY 4.0, so this mirror uses it.
 
 Cite: Theobald, D.M., Oakleaf, J.R., Moncrieff, G., Voigt, M., Kiesecker, J. and Kennedy, C.M. (2025). Global extent and change in human modification of terrestrial ecosystems from 1990 to 2022. Scientific Data 12, 489. https://doi.org/10.1038/s41597-025-04892-2.
 

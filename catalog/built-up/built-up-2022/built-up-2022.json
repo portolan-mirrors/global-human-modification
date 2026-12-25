@@ -83,6 +83,21 @@
     ],
     "nodata": 0,
     "resampling": "bilinear"
+   },
+   "rio-tiler": {
+    "title": "Residential, commercial and recreation areas, 0 to 1 (magma_r; 0 transparent; for rio-tiler and titiler)",
+    "assets": [
+     "data"
+    ],
+    "colormap_name": "magma_r",
+    "rescale": [
+     [
+      0,
+      1.0
+     ]
+    ],
+    "nodata": 0,
+    "resampling": "bilinear"
    }
   },
   "sci:doi": "10.5281/zenodo.14502573",
@@ -211,7 +226,7 @@
     {
      "name": "alpha",
      "data_type": "uint8",
-     "description": "255 where the source value is a number, 0 where it is NaN"
+     "description": "255 where the source value is above 0, 0 where it is 0 or NaN"
     }
    ]
   }

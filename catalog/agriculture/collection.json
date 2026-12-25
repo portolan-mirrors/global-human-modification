@@ -46,7 +46,7 @@
    ],
    "url": "https://source.coop/portolan-mirrors/global-human-modification",
    "email": "nissim@radiant.earth",
-   "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The GeoTIFFs stay on Zenodo."
+   "description": "documentation. The GeoTIFFs stay on Zenodo."
   }
  ],
  "contacts": [
@@ -302,8 +302,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 34333,
-   "file:checksum": "12200dbd39a50084e360c951d41583045f91c858f47e3be79ca96b0a4c549269874b"
+   "file:size": 34344,
+   "file:checksum": "12208808458f30fdf9ac2017e25720c51f234b00787e932777ca3962f356931a4a70"
   },
   "overview": {
    "href": "./agriculture-2022/overview.tif",
@@ -354,7 +354,7 @@
     {
      "name": "alpha",
      "data_type": "uint8",
-     "description": "255 where the source value is a number, 0 where it is NaN"
+     "description": "255 where the source value is above 0, 0 where it is 0 or NaN"
     }
    ]
   },

@@ -46,7 +46,7 @@
    ],
    "url": "https://source.coop/portolan-mirrors/global-human-modification",
    "email": "nissim@radiant.earth",
-   "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The GeoTIFFs stay on Zenodo."
+   "description": "documentation. The GeoTIFFs stay on Zenodo."
   }
  ],
  "contacts": [
@@ -122,6 +122,21 @@
     [
      0.8,
      0
+    ]
+   ],
+   "nodata": 0,
+   "resampling": "bilinear"
+  },
+  "rio-tiler": {
+   "title": "Natural systems modification, 0 to 0.8 (viridis_r; 0 transparent; for rio-tiler and titiler)",
+   "assets": [
+    "data"
+   ],
+   "colormap_name": "viridis_r",
+   "rescale": [
+    [
+     0,
+     0.8
     ]
    ],
    "nodata": 0,
@@ -302,8 +317,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 34938,
-   "file:checksum": "122008db7feae58a791de8cb3acceaf3344a4722b09790015902a8bb32f011e3a15f"
+   "file:size": 37666,
+   "file:checksum": "1220c9fce6f78817435064a102611443f74a5f7ef7bb89ba643c2ca168221b1c7a91"
   },
   "overview": {
    "href": "./natural-systems-modification-2022/overview.tif",
@@ -354,7 +369,7 @@
     {
      "name": "alpha",
      "data_type": "uint8",
-     "description": "255 where the source value is a number, 0 where it is NaN"
+     "description": "255 where the source value is above 0, 0 where it is 0 or NaN"
     }
    ]
   },

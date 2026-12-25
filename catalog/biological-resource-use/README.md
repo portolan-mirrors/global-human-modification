@@ -2,16 +2,16 @@
 
 [Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/global-human-modification/biological-resource-use/collection.json) · [Source repository](https://github.com/portolan-mirrors/global-human-modification) · [Report a problem](https://github.com/portolan-mirrors/global-human-modification/issues) · [Hosting repository](https://source.coop/portolan-mirrors/global-human-modification)
 
-How much the biological resource use threat class alone (IUCN class 5) modifies each 300 m of the world's land, from 0.0 (no modification) to 1.0 (fully modified), in the third version of the human modification index by David Theobald and colleagues at The Nature Conservancy ([Theobald et al. 2025](https://doi.org/10.1038/s41597-025-04892-2)). The value of a threat is "the product of the spatial extent (or "footprint") and the intensity of the land use" (Methods, Eq. 1).
+How much the biological resource use threat class alone (IUCN class 5) modifies each 300 m of the world's land, from 0.0 (none) to 1.0 (full), in version 3 of the human modification index by David Theobald and colleagues at The Nature Conservancy ([Theobald et al. 2025](https://doi.org/10.1038/s41597-025-04892-2)). From the Methods: "We simplified the calculation to ignore forest regrowth, because data were available only since 2001 and because of the broad variation of growth rates."
 
-This collection holds 8 items, one per nominal year: the change series 1990-2020 every five years (Zenodo record [16907328](https://zenodo.org/records/16907328)) and the 2022 map (record [14502573](https://zenodo.org/records/14502573)). Each item links the authors' 300 m cloud-optimized GeoTIFF where it is, on Zenodo, and carries a web overview hosted with this catalog.
+8 items, one per nominal year: 1990-2020 every five years (Zenodo record [16907328](https://zenodo.org/records/16907328)) and the 2022 map (record [14502573](https://zenodo.org/records/14502573)). Each data asset is the authors' COG on Zenodo, linked in place; each item also has a 2.4 km web overview.
 <!--
 SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/global-human-modification/biological-resource-use/items.parquet') HAVING count(*) <> 8
 -->
 
 ## What the class maps
 
-Tables 1 and 2 of the paper list the threats in this class and the inputs for each (abridged):
+Threats and inputs, from the paper's Tables 1 and 2 (abridged):
 
 | Threat (IUCN number) | Data sources the paper lists |
 |---|---|
@@ -19,22 +19,26 @@ Tables 1 and 2 of the paper list the threats in this class and the inputs for ea
 
 ## Values by epoch
 
-"Mean (paper)" is Table 5 of the paper (global means at 300 m; a dash where the paper says the data were not available). The other columns were measured by `tools/fetch_cogs.py` over each COG's internal overview at 1/8 resolution (about 2.4 km), as plain pixel means that are not weighted by area, so they differ from the paper's. "Modified land" is the share of mapped pixels above 0.
+Paper: Table 5, global means at 300 m (a dash: "data were not available"). The rest: measured over each file's 1/8 overview (2.4 km), unweighted by area.
 
-| Epoch | Series | Mean (paper, 300 m) | Mean (overview) | Modified land | Maximum (overview) |
-|---:|---|---:|---:|---:|---:|
-| 1990 | 1990-2020 change series | - | 0.0000 | 0.0 % | 0.000 |
-| 1995 | 1990-2020 change series | - | 0.0000 | 0.0 % | 0.000 |
-| 2000 | 1990-2020 change series | - | 0.0000 | 0.0 % | 0.000 |
-| 2005 | 1990-2020 change series | 0.0004 | 0.0003 | 0.3 % | 0.300 |
-| 2010 | 1990-2020 change series | 0.0009 | 0.0008 | 0.6 % | 0.300 |
-| 2015 | 1990-2020 change series | 0.0015 | 0.0014 | 1.0 % | 0.300 |
-| 2020 | 1990-2020 change series | 0.0023 | 0.0022 | 1.5 % | 0.300 |
-| 2022 | 2022 map | 0.0023 | 0.0022 | 1.5 % | 0.300 |
+| Epoch | Mean (paper, 300 m) | Mean (overview) | Modified land | Maximum (overview) |
+|---|---:|---:|---:|---:|
+| 1990 | - | 0.0000 | 0.0 % | 0.000 |
+| 1995 | - | 0.0000 | 0.0 % | 0.000 |
+| 2000 | - | 0.0000 | 0.0 % | 0.000 |
+| 2005 | 0.0004 | 0.0003 | 0.3 % | 0.300 |
+| 2010 | 0.0009 | 0.0008 | 0.6 % | 0.300 |
+| 2015 | 0.0015 | 0.0014 | 1.0 % | 0.300 |
+| 2020 | 0.0023 | 0.0022 | 1.5 % | 0.300 |
+| 2022 map | 0.0023 | 0.0022 | 1.5 % | 0.300 |
+
+- The paper's global mean goes from 0.0004 in 2005 to 0.0023 in 2020 (+475 %); 0.0023 on the 2022 map.
+- No pixel of the overview exceeds 0.3 in any epoch: the class tops out there.
+- 1.5 % of mapped pixels are above 0 in 2020, against 0.0 % in 1990; on the 2022 map, 1.5 %.
 
 ## Quickstart
 
-The item index lists every epoch and its COG (DuckDB):
+Epochs and their COGs, from the item index (DuckDB):
 
 ```sql
 SELECT id, "ghm:epoch" AS epoch, "ghm:series" AS series,
@@ -43,34 +47,12 @@ FROM read_parquet('https://data.source.coop/portolan-mirrors/global-human-modifi
 ORDER BY epoch;
 ```
 
-Read the 2022 values for logged forest in Sarawak, Malaysia at 300 m with GDAL's Python bindings (prints the window's shape and mean):
-
-```python
-from osgeo import gdal
-import numpy as np
-
-gdal.UseExceptions()
-# Zenodo's content URLs end in /content: tell GDAL not to probe for sidecars.
-gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
-gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content")
-
-url = "https://zenodo.org/api/records/14502573/files/HMv20240801_2022s_FR_300.tif/content"
-# A 0.5 x 0.5 degree window (logged forest in Sarawak, Malaysia), at 300 m, read by range.
-ds = gdal.Translate("", "/vsicurl/" + url, format="MEM", projWin=[113.5, 2.8, 114.0, 2.3])
-h = ds.GetRasterBand(1).ReadAsArray()
-print(h.shape, round(float(np.nanmean(h)), 3))
-```
+Python that reads the 300 m values around logged forest in Sarawak, Malaysia: the [agent guide](AGENTS.md).
 
 ## Limitations
 
-- The 2022 map is not part of the change series. The Zenodo record calls it "static" data and says not to "calculate change with 1990-2020 datasets"; it uses newer inputs. Compare 2022 only with 2022.
-- Antarctica is not mapped (NaN), and the 90 m version of the 2022 map exists only as [Earth Engine assets](https://developers.google.com/earth-engine/datasets/catalog/TNC_HM_v3_90m_s), which this mirror does not include.
-- Zenodo serves the COGs at well under 1 MB/s to one reader and rate-limits requests; a whole-world read at 300 m is slow. The overview in this catalog is for looking, not for analysis.
+- Change means within 1990-2020; the 2022 map uses newer inputs ("do not calculate change with 1990-2020 datasets"). Antarctica, the 90 m map and Zenodo's slow serving: [catalog README](../README.md).
 - Every pixel is 0 in 1990, 1995, 2000 (measured): the paper's Table 5 prints a dash for these years, "data were not available for those time periods". Do not read 0 there as "no logging".
 - The colour ramp stops at 0.3, not 1, so that small values show; values above it take the top colour.
 
-## Licence and citation
-
-CC BY 4.0. Cite: Theobald, D.M., Oakleaf, J.R., Moncrieff, G., Voigt, M., Kiesecker, J. and Kennedy, C.M. (2025). Global extent and change in human modification of terrestrial ecosystems from 1990 to 2022. Scientific Data 12, 489. https://doi.org/10.1038/s41597-025-04892-2. Details, and why the licence is CC BY 4.0, in the [catalog README](../README.md).
-
-See the [agent guide](AGENTS.md) for the layout, CRS, NaN handling and recipes.
+License: CC-BY-4.0 (why: [catalog README](../README.md#licence)). Cite https://doi.org/10.1038/s41597-025-04892-2. [Agent guide](AGENTS.md).
