@@ -108,17 +108,22 @@ class FakeResp:
 
     def read(self):
         if self.fail:
-            raise http.client.IncompleteRead(b"x")
+            raise self.fail
         return self.body
 
 
-calls = []
+import errno  # noqa: E402
+import ssl  # noqa: E402
+
 real_request, real_sleep = zenodo.request, zenodo.time.sleep
-zenodo.request = lambda url, headers=None, timeout=0: (
-    calls.append(1) or FakeResp(b"abcd", fail=len(calls) == 1))
 zenodo.time.sleep = lambda s: None
-check("range retried after a broken body", (zenodo.get_range("u", 0, 3), len(calls)),
-      (b"abcd", 2))
+for broken in (http.client.IncompleteRead(b"x"), ssl.SSLError("bad record mac"),
+               OSError(errno.EHOSTUNREACH, "unreachable")):
+    calls = []
+    zenodo.request = lambda url, headers=None, timeout=0, b=broken: (
+        calls.append(1) or FakeResp(b"abcd", fail=b if len(calls) == 1 else None))
+    check(f"range retried after {type(broken).__name__}",
+          (zenodo.get_range("u", 0, 3), len(calls)), (b"abcd", 2))
 zenodo.request, zenodo.time.sleep = real_request, real_sleep
 check("short Retry-After is waited out", zenodo.backoff("30", 1), 30.0)
 try:

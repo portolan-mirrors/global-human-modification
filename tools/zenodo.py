@@ -95,7 +95,7 @@ def get_range(url: str, start: int, end: int) -> bytes:
                 data = resp.read()
                 problem = (None if len(data) == end - start + 1
                            else f"short read ({len(data)} of {end - start + 1} bytes)")
-            except (http.client.IncompleteRead, TimeoutError, ConnectionError) as exc:
+            except (http.client.IncompleteRead, OSError) as exc:  # incl. TLS, resets, timeouts
                 problem = f"{type(exc).__name__}: {exc}"
         if problem is None:
             return data
