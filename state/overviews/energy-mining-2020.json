@@ -1,0 +1,32 @@
+{
+ "item": "energy-mining-2020",
+ "source": "HMv20240801_2020c_EX.tif",
+ "source_md5": "bdc8b9856287dfebac4af0e96af00ed4",
+ "name": "energy-mining-2020.tif",
+ "size": 1632733,
+ "sha256": "057e87892ce0dd0d63480491161f9d8de1f97b8feccdd11b213148a55bf43c7d",
+ "md5": "7703522b020f7cb3b8b6b312e6684cba",
+ "vmax": 0.85,
+ "ramp": "magma",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 0.006
+}

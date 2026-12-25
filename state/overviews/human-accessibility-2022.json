@@ -1,0 +1,32 @@
+{
+ "item": "human-accessibility-2022",
+ "source": "HMv20240801_2022s_HI_300.tif",
+ "source_md5": "cc1318ed64cf6f3b978faffa0b90b4af",
+ "name": "human-accessibility-2022.tif",
+ "size": 43868743,
+ "sha256": "936bf3923002ef4f045d37611ab4fac6a71072de246a151072b76bc0f9931ea5",
+ "md5": "1f48866b4a5bde7d9aabf506c9bd783b",
+ "vmax": 0.1,
+ "ramp": "viridis",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 10.784
+}

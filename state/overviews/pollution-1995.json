@@ -1,0 +1,32 @@
+{
+ "item": "pollution-1995",
+ "source": "HMv20240801_1995c_PO.tif",
+ "source_md5": "1047eca1e78c4ba33d588baff067fc1e",
+ "name": "pollution-1995.tif",
+ "size": 19072624,
+ "sha256": "2757544066c10de53ca08cbe886f5659885b8d802ed1bb5270dd006eed190d7e",
+ "md5": "710ec5b0b88d8c36bcc4dda2d21f75ed",
+ "vmax": 0.05,
+ "ramp": "magma",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 19.332
+}

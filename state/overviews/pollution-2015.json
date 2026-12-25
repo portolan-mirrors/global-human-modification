@@ -1,0 +1,32 @@
+{
+ "item": "pollution-2015",
+ "source": "HMv20240801_2015c_PO.tif",
+ "source_md5": "a16e37c02308ee0366f200f6c1e48dda",
+ "name": "pollution-2015.tif",
+ "size": 20004225,
+ "sha256": "c4bbd8effac41a9009e61febaf19ce7fc250836397755242d21bce0e87c8e359",
+ "md5": "ccfd76a9aa86d83dab1a8b62cb8af8e9",
+ "vmax": 0.05,
+ "ramp": "magma",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.47,
+  180.0,
+  83.58
+ ],
+ "visible_percent": 19.495
+}

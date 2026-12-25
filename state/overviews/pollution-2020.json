@@ -1,0 +1,32 @@
+{
+ "item": "pollution-2020",
+ "source": "HMv20240801_2020c_PO.tif",
+ "source_md5": "f4a3cb17e6b2099872cab20f9fe41e26",
+ "name": "pollution-2020.tif",
+ "size": 20371909,
+ "sha256": "2e4d2cc52305c7112e308ec1fb5b487a483c4aee9372304b49a41804a5cc51c0",
+ "md5": "1d9af7a775fe0934bedfb94058ec70a4",
+ "vmax": 0.05,
+ "ramp": "magma",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 19.765
+}

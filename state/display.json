@@ -1,0 +1,10 @@
+{
+ "agriculture": 0.5,
+ "biological-resource-use": 0.3,
+ "built-up": 1.0,
+ "energy-mining": 0.85,
+ "human-accessibility": 0.1,
+ "natural-systems-modification": 0.8,
+ "pollution": 0.05,
+ "transportation": 0.65
+}

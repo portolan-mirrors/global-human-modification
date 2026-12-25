@@ -1,0 +1,105 @@
+{
+ "key": "HMv20240801_2022s_HI_300.tif",
+ "record": "14502573",
+ "size": 6367191664,
+ "md5": "cc1318ed64cf6f3b978faffa0b90b4af",
+ "cog": {
+  "valid": true,
+  "errors": [],
+  "warnings": [],
+  "layout": "COG",
+  "compression": "DEFLATE",
+  "predictor": null,
+  "header_bytes": 2200000,
+  "data_offsets": {
+   "main": 1619508853,
+   "overview_0": 412160197,
+   "overview_1": 105172972,
+   "overview_2": 27140961,
+   "overview_3": 7270184,
+   "overview_4": 2185864
+  }
+ },
+ "grid": {
+  "shape": [
+   66792,
+   133584
+  ],
+  "transform": [
+   0.0026949458523585646,
+   0.0,
+   -180.00082337073326,
+   0.0,
+   -0.0026949458523585646,
+   90.00041168536663
+  ],
+  "epsg": 4326,
+  "data_type": "float32",
+  "nodata": null,
+  "block": [
+   256,
+   256
+  ],
+  "overviews": [
+   [
+    33396,
+    66792
+   ],
+   [
+    16698,
+    33396
+   ],
+   [
+    8349,
+    16698
+   ],
+   [
+    4174,
+    8349
+   ],
+   [
+    2087,
+    4174
+   ]
+  ]
+ },
+ "sample": {
+  "level": 2,
+  "shape": [
+   8349,
+   16698
+  ],
+  "range": [
+   27140961,
+   105172964
+  ],
+  "bytes": 78032003
+ },
+ "stats": {
+  "pixels": 139411602,
+  "valid": 32169210,
+  "valid_percent": 23.075,
+  "minimum": 0.0,
+  "maximum": 0.09,
+  "mean": 0.013663,
+  "stddev": 0.026427,
+  "percentiles": {
+   "p50": 4e-06,
+   "p90": 0.061625,
+   "p98": 0.09,
+   "p99": 0.09,
+   "p99_9": 0.09
+  },
+  "positive_percent": 67.672,
+  "positive_p98": 0.09,
+  "classes": [
+   23942901,
+   8226309,
+   0,
+   0,
+   0
+  ],
+  "below_zero": 0,
+  "above_one": 0
+ }
+}

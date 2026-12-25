@@ -1,0 +1,32 @@
+{
+ "item": "overall-2005",
+ "source": "HMv20240801_2005c_AA.tif",
+ "source_md5": "d58f015826018abb0d53ec23642a39da",
+ "name": "overall-2005.tif",
+ "size": 42447469,
+ "sha256": "3b7898c261cf41ea95a78df2361a71260be91d6519deaf46119334979bb8b02c",
+ "md5": "42d3b3462e5b81d49c6e3e490917537e",
+ "vmax": 1.0,
+ "ramp": "viridis",
+ "reverse": false,
+ "zero_transparent": false,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 19.563
+}

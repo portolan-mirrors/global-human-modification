@@ -1,0 +1,219 @@
+{
+ "type": "Feature",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+  "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+  "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/render/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/scientific/v1.0.0/schema.json"
+ ],
+ "id": "built-up-2022",
+ "collection": "built-up",
+ "bbox": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "geometry": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     -180.0,
+     -59.5
+    ],
+    [
+     180.0,
+     -59.5
+    ],
+    [
+     180.0,
+     83.6
+    ],
+    [
+     -180.0,
+     83.6
+    ],
+    [
+     -180.0,
+     -59.5
+    ]
+   ]
+  ]
+ },
+ "properties": {
+  "title": "Residential, commercial and recreation areas, 2022 (2022 map)",
+  "description": "Human modification of terrestrial ecosystems by residential, commercial and recreation areas, nominal year 2022, 300 m. The 2022 map: the record calls it \"static\" data, not to be used to \"calculate change with 1990-2020 datasets\".",
+  "datetime": null,
+  "start_datetime": "2022-01-01T00:00:00Z",
+  "end_datetime": "2022-12-31T23:59:59Z",
+  "proj:code": "EPSG:4326",
+  "proj:shape": [
+   66792,
+   133584
+  ],
+  "proj:transform": [
+   0.0026949458523585646,
+   0.0,
+   -180.00082337073326,
+   0.0,
+   -0.0026949458523585646,
+   90.00041168536663
+  ],
+  "gsd": 300,
+  "ghm:epoch": 2022,
+  "ghm:series": "static",
+  "ghm:threat": "BU",
+  "ghm:zenodo_record": "14502573",
+  "renders": {
+   "default": {
+    "title": "Residential, commercial and recreation areas, 0 to 1 (magma, reversed; 0 transparent)",
+    "assets": [
+     "data"
+    ],
+    "colormap_name": "magma",
+    "rescale": [
+     [
+      1.0,
+      0
+     ]
+    ],
+    "nodata": 0,
+    "resampling": "bilinear"
+   }
+  },
+  "sci:doi": "10.5281/zenodo.14502573",
+  "sci:citation": "Theobald, D.M., Oakleaf, J.R., Moncrieff, G., Voigt, M., Kiesecker, J. and Kennedy, C.M. (2025). Global extent and change in human modification of terrestrial ecosystems from 1990 to 2022. Scientific Data 12, 489. https://doi.org/10.1038/s41597-025-04892-2",
+  "updated": "2025-08-19T23:25:07Z"
+ },
+ "links": [
+  {
+   "rel": "root",
+   "href": "../../catalog.json",
+   "type": "application/json",
+   "title": "Global Human Modification v3"
+  },
+  {
+   "rel": "parent",
+   "href": "../collection.json",
+   "type": "application/json",
+   "title": "Human modification by residential, commercial and recreation areas (300 m, 1990-2022)"
+  },
+  {
+   "rel": "collection",
+   "href": "../collection.json",
+   "type": "application/json",
+   "title": "Human modification by residential, commercial and recreation areas (300 m, 1990-2022)"
+  },
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "type": "text/html",
+   "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/14502573",
+   "type": "text/html",
+   "title": "Zenodo record 14502573: Global human modification datasets of terrestrial ecosystems for 2022"
+  },
+  {
+   "rel": "cite-as",
+   "href": "https://doi.org/10.5281/zenodo.14502573",
+   "type": "text/html",
+   "title": "Dataset DOI 10.5281/zenodo.14502573"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/global-human-modification/built-up/built-up-2022/built-up-2022.json",
+   "type": "text/html",
+   "title": "Open in the data browser"
+  }
+ ],
+ "assets": {
+  "data": {
+   "href": "https://zenodo.org/api/records/14502573/files/HMv20240801_2022s_BU_300.tif/content",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "data",
+    "visual"
+   ],
+   "title": "Residential, commercial and recreation areas, 2022, 300 m (COG on Zenodo)",
+   "description": "`HMv20240801_2022s_BU_300.tif` in Zenodo record 14502573, linked in place: One float32 band, the degree of human modification from 0.0 (none) to 1.0 (full), NaN outside mapped land (no nodata tag; NaN marks it). 133,584 x 66,792 pixels of 0.0026949459 degrees (300 m at the equator), EPSG:4326. DEFLATE, 256 px tiles, 5 internal overviews; GDAL's COG check passes. Statistics are over the internal overview at 1/8 resolution. Zenodo throttles heavy readers: see the agent guide before scripting reads.",
+   "file:size": 713405256,
+   "file:checksum": "d50110395858e230f82aeb3b912c7503923478",
+   "data_type": "float32",
+   "raster:spatial_resolution": 300,
+   "raster:sampling": "area",
+   "bands": [
+    {
+     "name": "hm_bu",
+     "description": "Human modification, residential, commercial and recreation areas (0.0 to 1.0)",
+     "data_type": "float32",
+     "statistics": {
+      "minimum": 0.0,
+      "maximum": 0.987538,
+      "mean": 0.014551,
+      "stddev": 0.097621,
+      "valid_percent": 23.271
+     }
+    }
+   ]
+  },
+  "overview": {
+   "href": "./overview.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "overview"
+   ],
+   "title": "Residential, commercial and recreation areas, 2022, web overview (about 2.4 km)",
+   "description": "8-bit RGBA picture of the 2022 layer in Web Mercator on the zoom 6 grid, coloured 0 to 1 in reversed magma (pale yellow for a trace, through orange, pink and purple, to black), as the item's render draws the data (alpha 0 where the source is NaN or 0). Rendered by tools/make_overview.py from the upstream COG's internal overview at 1/8 resolution. Its pixels are colours, not index values: use the data asset for analysis.",
+   "file:size": 17826131,
+   "file:checksum": "1220a6b595c6e26d04ce0502265311041ce797f1fab421fa626da2dc024698c27523",
+   "start_datetime": "2022-01-01T00:00:00Z",
+   "end_datetime": "2022-12-31T23:59:59Z",
+   "proj:code": "EPSG:3857",
+   "proj:shape": [
+    16384,
+    16384
+   ],
+   "proj:transform": [
+    2445.98490512564,
+    0.0,
+    -20037508.342789244,
+    0.0,
+    -2445.98490512564,
+    20037508.342789244
+   ],
+   "proj:bbox": [
+    -20037508.343,
+    -20037508.343,
+    20037508.343,
+    20037508.343
+   ],
+   "data_type": "uint8",
+   "bands": [
+    {
+     "name": "red",
+     "data_type": "uint8"
+    },
+    {
+     "name": "green",
+     "data_type": "uint8"
+    },
+    {
+     "name": "blue",
+     "data_type": "uint8"
+    },
+    {
+     "name": "alpha",
+     "data_type": "uint8",
+     "description": "255 where the source value is a number, 0 where it is NaN"
+    }
+   ]
+  }
+ }
+}

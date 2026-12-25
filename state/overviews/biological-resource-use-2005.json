@@ -1,0 +1,32 @@
+{
+ "item": "biological-resource-use-2005",
+ "source": "HMv20240801_2005c_FR.tif",
+ "source_md5": "1817ed06e24f5bd0ac31fb9c975f6154",
+ "name": "biological-resource-use-2005.tif",
+ "size": 3741458,
+ "sha256": "4bf27900f58cd19854365fa6abe5ee5da85a626351097866ae1b0d7e95b1d75c",
+ "md5": "afa99f9e81ae1c9a1a9e1b52e765d862",
+ "vmax": 0.3,
+ "ramp": "ylgn",
+ "reverse": false,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 0.142
+}

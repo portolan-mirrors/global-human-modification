@@ -1,37 +1,66 @@
-# AGENTS.md — Example Catalog
+# Agent guide: Global Human Modification v3
 
-Guidance for AI agents and automated clients working with this catalog.
+## Shape of the catalog
 
-**One rule survives every edit to this file.** Every claim here is either quoted
-from a source or measured from the data. If you cannot point at where a fact
-came from, it does not belong in this file. An agent acting on an invented join
-key or an invented column name produces a confident wrong answer, and nothing
-downstream catches it.
+- 9 collections, one per threat code of the Zenodo file names: `overall` (AA), `agriculture` (AG), `built-up` (BU), `energy-mining` (EX), `biological-resource-use` (FR), `human-accessibility` (HI), `natural-systems-modification` (NS), `pollution` (PO), `transportation` (TI).
+- One item per epoch in each; `ghm:series` separates the change series (`change`, file names `..._<year>c_<code>.tif`) from the 2022 map (`static`, `..._2022s_<code>_300.tif`).
+- Every collection has `items.parquet` (stac-geoparquet). Query it instead of walking JSON.
 
-## What this catalog holds
+## The data
 
-TODO(setup): the collections, and what each one covers. Name the public root
-URL so a client that arrived here by another route can orient itself.
+- One float32 band per COG: 0.0 is no modification, 1.0 full modification. Sea and unmapped land (Antarctica) are NaN, and the files declare no nodata value: use `np.nanmean`, or `WHERE NOT isnan(v)` style filters, never a sentinel.
+- EPSG:4326, pixel 0.0026949458523585646 degrees (300 m at the equator), grid origin -180.000823, 90.000412, so the grid overhangs the antimeridian by a fraction of a pixel. Pixel area shrinks with latitude: weight by `cos(lat)` for area shares.
+- The 2022 map uses newer inputs than the change series. The record: "do not calculate change with 1990-2020 datasets". Change means 1990 to 2020.
 
-## How to read it
+## Reading from Zenodo
 
-TODO(setup): one worked query per format you publish, each one run against the
-published files before it was written down.
+- `assets.data.href` is `https://zenodo.org/api/records/<record>/files/<name>/content`, which answers range requests with CORS. Set `GDAL_DISABLE_READDIR_ON_OPEN=EMPTY_DIR` and `CPL_VSIL_CURL_ALLOWED_EXTENSIONS=/content` or GDAL probes for sidecar files.
+- Zenodo returns `X-RateLimit-Limit` and `Retry-After` headers and throttles heavy readers. Read windows, use one connection, and back off on HTTP 429.
+- For a picture at continental scale use the item's `overview` asset (Source Cooperative, Web Mercator, about 2.4 km).
 
-## Join keys
+## Recipes
 
-TODO(setup): the columns that join collections to each other, and their types.
-State which side is unique. If no two collections join, say that instead.
+Every epoch of every collection, from the nine item indexes (DuckDB; plain HTTPS cannot be globbed, so the URLs are listed):
 
-## Quirks that produce silently wrong answers
+```sql
+SELECT collection, count(*) AS epochs, min("ghm:epoch") AS first,
+       max("ghm:epoch") AS last
+FROM read_parquet([
+  'https://data.source.coop/portolan-mirrors/global-human-modification/overall/items.parquet',
+  'https://data.source.coop/portolan-mirrors/global-human-modification/agriculture/items.parquet',
+  'https://data.source.coop/portolan-mirrors/global-human-modification/built-up/items.parquet',
+  'https://data.source.coop/portolan-mirrors/global-human-modification/energy-mining/items.parquet',
+  'https://data.source.coop/portolan-mirrors/global-human-modification/biological-resource-use/items.parquet',
+  'https://data.source.coop/portolan-mirrors/global-human-modification/human-accessibility/items.parquet',
+  'https://data.source.coop/portolan-mirrors/global-human-modification/natural-systems-modification/items.parquet',
+  'https://data.source.coop/portolan-mirrors/global-human-modification/pollution/items.parquet',
+  'https://data.source.coop/portolan-mirrors/global-human-modification/transportation/items.parquet'
+])
+GROUP BY collection ORDER BY collection;
+```
 
-TODO(setup): the traps. A projection that is not WGS84, so lengths come out in
-feet. A column whose name differs from the one the source documentation uses. A
-category field with inconsistent casing. A geometry column that GDAL names
-`geometry_bbox` where the query you copied says `bbox`. These are the entries
-that earn this file, so write them as you find them.
+Join two threat classes for one place (built-up and agriculture, 2020) by reading the same window of both COGs; the grids are identical, so pixels align.
 
-## Structure
+```python
+import duckdb
+from osgeo import gdal
+import numpy as np
 
-Assets and structural links resolve relative to the object that carries them.
-Catalogs here carry no `self` link, so a client tracks its own location.
+gdal.UseExceptions()
+gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
+gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content")
+base = "https://data.source.coop/portolan-mirrors/global-human-modification"
+hrefs = dict(duckdb.sql(f"""
+    SELECT collection, assets.data.href
+    FROM read_parquet(['{base}/built-up/items.parquet', '{base}/agriculture/items.parquet'])
+    WHERE "ghm:epoch" = 2020""").fetchall())
+box = [4.6, 52.5, 5.1, 52.0]   # Amsterdam to Utrecht
+grids = {c: gdal.Translate("", "/vsicurl/" + u, format="MEM", projWin=box)
+         .GetRasterBand(1).ReadAsArray() for c, u in hrefs.items()}
+bu, ag = grids["built-up"], grids["agriculture"]
+print(bu.shape == ag.shape, round(float(np.nanmean(bu)), 3), round(float(np.nanmean(ag)), 3))
+```
+
+## Provenance
+
+Mirrored from Zenodo records 16907328 and 14502573 (newest versions at the last sync; `ghm:zenodo_records` on the root). Facts in the collection docs quote the [paper](https://doi.org/10.1038/s41597-025-04892-2) or were measured by the repository's tools.

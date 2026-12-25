@@ -1,0 +1,32 @@
+{
+ "item": "pollution-2000",
+ "source": "HMv20240801_2000c_PO.tif",
+ "source_md5": "24871024c76f30da7301d00d3e6902f7",
+ "name": "pollution-2000.tif",
+ "size": 19363209,
+ "sha256": "9344e6496d217c01970daf414e92d7f5a0a435067ac00914765fc672a1b52096",
+ "md5": "98f2c79b30b37b7c9d906bd2e3fded26",
+ "vmax": 0.05,
+ "ramp": "magma",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 19.765
+}

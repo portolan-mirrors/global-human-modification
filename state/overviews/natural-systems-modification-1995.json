@@ -1,0 +1,32 @@
+{
+ "item": "natural-systems-modification-1995",
+ "source": "HMv20240801_1995c_NS.tif",
+ "source_md5": "4e5686784cebea90468efc1de1882a0c",
+ "name": "natural-systems-modification-1995.tif",
+ "size": 2874850,
+ "sha256": "619d1f3982b7db541afb97cceb79595424663ebb48282d5c2457201908c46680",
+ "md5": "db38c5e27bef97b5912b049ee5c41d3a",
+ "vmax": 0.8,
+ "ramp": "viridis",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 0.103
+}

@@ -1,0 +1,57 @@
+{
+ "version": 8,
+ "name": "Transportation and service corridors, 2022",
+ "metadata": {
+  "portolan:description": "Transportation and service corridors in 2022 over Esri World Light Gray, 0 to 0.65 in reversed viridis (yellow for a trace, through green and blue, to dark purple); values above 0.65 take the top colour. Zooms 0 to 6 draw the 2.4 km overview COG on Source Cooperative; from zoom 7 the 300 m COG on Zenodo, coloured in the client by maplibre-cog-protocol with its closest scheme (`#color:CartoBluYl,0,0.65,c`). NaN (sea, unmapped land) is transparent; 0 is transparent in the overview, but maplibre-cog-protocol cannot make a value transparent, so from zoom 7 land this threat does not reach takes the ramp's lowest colour. Needs maplibre-cog-protocol for cog:// sources."
+ },
+ "sources": {
+  "basemap": {
+   "type": "raster",
+   "tileSize": 256,
+   "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+   "tiles": [
+    "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+   ]
+  },
+  "overview": {
+   "type": "raster",
+   "tileSize": 256,
+   "url": "cog://https://data.source.coop/portolan-mirrors/global-human-modification/transportation/transportation-2022/overview.tif",
+   "maxzoom": 6,
+   "attribution": "Theobald, Oakleaf, Moncrieff, Voigt, Kiesecker and Kennedy (2025), Global Human Modification v3, CC BY 4.0"
+  },
+  "full": {
+   "type": "raster",
+   "tileSize": 256,
+   "url": "cog://https://zenodo.org/api/records/14502573/files/HMv20240801_2022s_TI_300.tif/content#color:CartoBluYl,0,0.65,c",
+   "attribution": "Theobald, Oakleaf, Moncrieff, Voigt, Kiesecker and Kennedy (2025), Global Human Modification v3, CC BY 4.0"
+  }
+ },
+ "layers": [
+  {
+   "id": "basemap",
+   "type": "raster",
+   "source": "basemap"
+  },
+  {
+   "id": "overview",
+   "type": "raster",
+   "source": "overview",
+   "maxzoom": 7,
+   "paint": {
+    "raster-resampling": "linear",
+    "raster-opacity": 0.9
+   }
+  },
+  {
+   "id": "full",
+   "type": "raster",
+   "source": "full",
+   "minzoom": 7,
+   "paint": {
+    "raster-resampling": "nearest",
+    "raster-opacity": 0.9
+   }
+  }
+ ]
+}

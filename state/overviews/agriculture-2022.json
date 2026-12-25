@@ -1,0 +1,32 @@
+{
+ "item": "agriculture-2022",
+ "source": "HMv20240801_2022s_AG_300.tif",
+ "source_md5": "a11cd6781e836a4300b781d133e99c49",
+ "name": "agriculture-2022.tif",
+ "size": 40372523,
+ "sha256": "804ff70c2a35fdd1f549940b46793a09225ce6a4e436cef3464fad523edbb280",
+ "md5": "b3dc1c96d476696f4ca6e2484a26f79f",
+ "vmax": 0.5,
+ "ramp": "ylgn",
+ "reverse": false,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 9.402
+}

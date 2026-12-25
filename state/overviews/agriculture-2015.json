@@ -1,0 +1,32 @@
+{
+ "item": "agriculture-2015",
+ "source": "HMv20240801_2015c_AG.tif",
+ "source_md5": "aa4b67dfa629d204c552712dad69fa3f",
+ "name": "agriculture-2015.tif",
+ "size": 34858584,
+ "sha256": "83ebb62c7bd95fb2b68274bf73f471c4ec9f00b6c60cd8aac6d09b082ac7a1cc",
+ "md5": "3cd70b8081fe9ac8dfe9d4fe45c70a99",
+ "vmax": 0.5,
+ "ramp": "ylgn",
+ "reverse": false,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 6.986
+}

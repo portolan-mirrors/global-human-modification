@@ -1,0 +1,32 @@
+{
+ "item": "energy-mining-2010",
+ "source": "HMv20240801_2010c_EX.tif",
+ "source_md5": "729fc3a59f34f09c8fd2ac0fccd0a507",
+ "name": "energy-mining-2010.tif",
+ "size": 1512487,
+ "sha256": "6599e41d14244a9ccdea50a3717e411e4e615839d2e294d4e0315d208f993b56",
+ "md5": "695e5ecdeeb1e4227d0af1de2219a16b",
+ "vmax": 0.85,
+ "ramp": "magma",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 0.001
+}

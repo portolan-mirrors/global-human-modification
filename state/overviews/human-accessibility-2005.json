@@ -1,0 +1,32 @@
+{
+ "item": "human-accessibility-2005",
+ "source": "HMv20240801_2005c_HI.tif",
+ "source_md5": "3b8a9316ee566899ac599ad28022c0c6",
+ "name": "human-accessibility-2005.tif",
+ "size": 43082625,
+ "sha256": "9a1748e88cacad67f382a60932b3404a611e20e2e90caf25beb23642ca04eb46",
+ "md5": "694e0323a2b61be927d89a06f2620b8b",
+ "vmax": 0.1,
+ "ramp": "viridis",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 10.709
+}

@@ -1,0 +1,32 @@
+{
+ "item": "agriculture-2000",
+ "source": "HMv20240801_2000c_AG.tif",
+ "source_md5": "fb3952f8cd8919eb53ea5f8ba1a9f6ab",
+ "name": "agriculture-2000.tif",
+ "size": 38279453,
+ "sha256": "4644c27f559ba2f65fe9fab85d2aba5fb86b30caea327b0f7693c9190f010895",
+ "md5": "4a1bd3c4b875c70310cf01f1c971f511",
+ "vmax": 0.5,
+ "ramp": "ylgn",
+ "reverse": false,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 9.177
+}

@@ -1,0 +1,32 @@
+{
+ "item": "built-up-2000",
+ "source": "HMv20240801_2000c_BU.tif",
+ "source_md5": "ed293553f05d747bb2deefb86ee3b1d1",
+ "name": "built-up-2000.tif",
+ "size": 12272184,
+ "sha256": "f4dbf28aef8552a438b973d2ec8279714280cd47c90ba09fb25d185fbcac2687",
+ "md5": "e0e98ed4b325564f2b27da3e82e77cb1",
+ "vmax": 1.0,
+ "ramp": "magma",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 1.561
+}

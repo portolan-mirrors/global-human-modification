@@ -1,0 +1,32 @@
+{
+ "item": "transportation-2005",
+ "source": "HMv20240801_2005c_TI.tif",
+ "source_md5": "c741dbc34240d739be8dd625a71b5753",
+ "name": "transportation-2005.tif",
+ "size": 26312178,
+ "sha256": "502895ac5d49a91d1771dc6647a8940ad4c2fff4f177e66c45df9def21f0951f",
+ "md5": "da8cf59b416503ce285b19b7fa75d7dc",
+ "vmax": 0.65,
+ "ramp": "viridis",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 3.279
+}

@@ -1,39 +1,164 @@
 {
-  "type": "Catalog",
-  "stac_version": "1.1.0",
-  "stac_extensions": [
-    "https://schemas.portolan-sdi.org/portolan/v0.2.0/schema.json"
-  ],
-  "id": "example-catalog",
-  "title": "Example Catalog",
-  "description": "TODO(setup): one or two sentences saying what this catalog holds, who produced the data, and who it is for. A person and an agent both read this first.",
-  "links": [
-    {
-      "rel": "root",
-      "href": "./catalog.json",
-      "type": "application/json"
-    },
-    {
-      "rel": "describedby",
-      "href": "./README.md",
-      "type": "text/markdown",
-      "title": "Catalog README"
-    },
-    {
-      "rel": "agents",
-      "href": "./AGENTS.md",
-      "type": "text/markdown",
-      "title": "Catalog agent guide"
-    },
-    {
-      "rel": "vcs",
-      "href": "https://github.com/TODO(setup)",
-      "title": "Source repository"
-    },
-    {
-      "rel": "issues",
-      "href": "https://github.com/TODO(setup)/issues",
-      "title": "Issue tracker"
-    }
-  ]
+ "type": "Catalog",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+ ],
+ "id": "global-human-modification",
+ "title": "Global Human Modification v3",
+ "description": "A Portolan mirror of Theobald et al.'s Global Human Modification v3: how much industrial human activity modifies every 300 m of land, from 0 to 1, as a 1990-2020 change series every five years and a 2022 map, overall and for each of eight threat classes (9 collections). The COGs are linked in place on [Zenodo](https://zenodo.org/records/16907328), CC BY 4.0, except where Zenodo's file is not a COG and this catalog hosts a COG copy. Read the [agent guide](AGENTS.md) before you script reads.",
+ "updated": "2025-08-19T23:25:07Z",
+ "ghm:zenodo_records": {
+  "change": "16907328",
+  "static": "14502573"
+ },
+ "ghm:zenodo_updated": {
+  "change": "2025-08-19T23:21:04.803707+00:00",
+  "static": "2025-08-19T23:25:07.189868+00:00"
+ },
+ "links": [
+  {
+   "rel": "root",
+   "href": "./catalog.json",
+   "type": "application/json",
+   "title": "Global Human Modification v3"
+  },
+  {
+   "rel": "self",
+   "href": "https://data.source.coop/portolan-mirrors/global-human-modification/catalog.json",
+   "type": "application/json"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "Catalog README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Catalog agent guide"
+  },
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "type": "text/html",
+   "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+  },
+  {
+   "rel": "license",
+   "href": "https://zenodo.org/records/16907328",
+   "type": "text/html",
+   "title": "Zenodo record 16907328 (1990-2020 change series): licence cc-by-4.0"
+  },
+  {
+   "rel": "license",
+   "href": "https://zenodo.org/records/14502573",
+   "type": "text/html",
+   "title": "Zenodo record 14502573 (2022 map): licence cc-by-4.0"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/16907328",
+   "type": "text/html",
+   "title": "Zenodo record 16907328: Global human modification datasets of terrestrial ecosystems from 1990 to 2020"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/14502573",
+   "type": "text/html",
+   "title": "Zenodo record 14502573: Global human modification datasets of terrestrial ecosystems for 2022"
+  },
+  {
+   "rel": "cite-as",
+   "href": "https://doi.org/10.1038/s41597-025-04892-2",
+   "type": "text/html",
+   "title": "Theobald et al. (2025), Scientific Data 12, 489"
+  },
+  {
+   "rel": "child",
+   "href": "./overall/collection.json",
+   "type": "application/json",
+   "title": "Human modification, all threats combined (300 m, 1990-2022)"
+  },
+  {
+   "rel": "child",
+   "href": "./agriculture/collection.json",
+   "type": "application/json",
+   "title": "Human modification by agriculture (300 m, 1990-2022)"
+  },
+  {
+   "rel": "child",
+   "href": "./built-up/collection.json",
+   "type": "application/json",
+   "title": "Human modification by residential, commercial and recreation areas (300 m, 1990-2022)"
+  },
+  {
+   "rel": "child",
+   "href": "./energy-mining/collection.json",
+   "type": "application/json",
+   "title": "Human modification by energy production and mining (300 m, 1990-2022)"
+  },
+  {
+   "rel": "child",
+   "href": "./biological-resource-use/collection.json",
+   "type": "application/json",
+   "title": "Human modification by biological resource use (300 m, 1990-2022)"
+  },
+  {
+   "rel": "child",
+   "href": "./human-accessibility/collection.json",
+   "type": "application/json",
+   "title": "Human modification by human accessibility (300 m, 1990-2022)"
+  },
+  {
+   "rel": "child",
+   "href": "./natural-systems-modification/collection.json",
+   "type": "application/json",
+   "title": "Human modification by natural systems modification (300 m, 1990-2022)"
+  },
+  {
+   "rel": "child",
+   "href": "./pollution/collection.json",
+   "type": "application/json",
+   "title": "Human modification by pollution (300 m, 1990-2022)"
+  },
+  {
+   "rel": "child",
+   "href": "./transportation/collection.json",
+   "type": "application/json",
+   "title": "Human modification by transportation and service corridors (300 m, 1990-2022)"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/global-human-modification/catalog.json",
+   "type": "text/html",
+   "title": "Open in the data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/global-human-modification",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/global-human-modification/issues",
+   "type": "text/html",
+   "title": "Report a problem"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/global-human-modification",
+   "type": "text/html",
+   "title": "Hosting repository on Source Cooperative"
+  },
+  {
+   "rel": "icon",
+   "href": "./_assets/icon.png",
+   "type": "image/png",
+   "title": "Catalog icon (the viridis ramp of the overall index; not a publisher logo)"
+  }
+ ]
 }

@@ -1,0 +1,32 @@
+{
+ "item": "overall-1995",
+ "source": "HMv20240801_1995c_AA.tif",
+ "source_md5": "a4de37fac993955681d5342cab9d5abe",
+ "name": "overall-1995.tif",
+ "size": 41597354,
+ "sha256": "ffe68210e15a573341d15896d4703bb35145821a21374a20e499e8aa65bc0869",
+ "md5": "49ee94c4f8be1d40cc05744312a75cec",
+ "vmax": 1.0,
+ "ramp": "viridis",
+ "zero_transparent": false,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 19.563,
+ "reverse": false
+}

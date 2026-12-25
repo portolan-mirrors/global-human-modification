@@ -1,0 +1,32 @@
+{
+ "item": "pollution-1990",
+ "source": "HMv20240801_1990c_PO.tif",
+ "source_md5": "4eb0229f9367f8c12ebad5a8b8690282",
+ "name": "pollution-1990.tif",
+ "size": 19118917,
+ "sha256": "fca64e8fdcdee0427b1b58aa99ae2a9bbca01ffcb3052596982f6a67ffa7bde7",
+ "md5": "9bb27731011054203249d6dbafe58228",
+ "vmax": 0.05,
+ "ramp": "magma",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 19.332
+}

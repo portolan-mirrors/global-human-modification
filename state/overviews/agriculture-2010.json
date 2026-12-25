@@ -1,0 +1,32 @@
+{
+ "item": "agriculture-2010",
+ "source": "HMv20240801_2010c_AG.tif",
+ "source_md5": "db089909ac056c43f48289128a2d0269",
+ "name": "agriculture-2010.tif",
+ "size": 38499407,
+ "sha256": "ea44434b41ddf593fe9014102764ee4d110abde07c9604f540b4e300eaf46a82",
+ "md5": "83c68fe8fe373cf748756e145093650e",
+ "vmax": 0.5,
+ "ramp": "ylgn",
+ "reverse": false,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 9.237
+}

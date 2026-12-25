@@ -1,0 +1,32 @@
+{
+ "item": "agriculture-2020",
+ "source": "HMv20240801_2020c_AG.tif",
+ "source_md5": "979310d7b82386f40c8ac6b3a184b993",
+ "name": "agriculture-2020.tif",
+ "size": 35258993,
+ "sha256": "bdcf6bd542764b2cb890916ed62e1ee336c9539450bc235815aae21e9adfc612",
+ "md5": "3051c8c39f6c33d9877ad115b8b72bd4",
+ "vmax": 0.5,
+ "ramp": "ylgn",
+ "reverse": false,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 7.041
+}

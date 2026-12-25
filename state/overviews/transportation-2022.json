@@ -1,0 +1,32 @@
+{
+ "item": "transportation-2022",
+ "source": "HMv20240801_2022s_TI_300.tif",
+ "source_md5": "a3ad786908fda7c5425419b41423f774",
+ "name": "transportation-2022.tif",
+ "size": 31533855,
+ "sha256": "fcf7539da7d980580336dff398a3af1887d89036711987f8b69f8abff3db9244",
+ "md5": "03ee33ba3b7b375ee8a722e09f0df117",
+ "vmax": 0.65,
+ "ramp": "viridis",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 4.409
+}

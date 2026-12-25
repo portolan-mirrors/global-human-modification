@@ -1,0 +1,32 @@
+{
+ "item": "built-up-2010",
+ "source": "HMv20240801_2010c_BU.tif",
+ "source_md5": "efa0209e3ba6a223a450bd2bdd325bef",
+ "name": "built-up-2010.tif",
+ "size": 13301284,
+ "sha256": "4ee77ac27839e077482b637d7d61b4c31693e7256e25626579aef97f324cd582",
+ "md5": "be6fc193d3a486f20c829ffb8a36ef0e",
+ "vmax": 1.0,
+ "ramp": "magma",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 1.682
+}

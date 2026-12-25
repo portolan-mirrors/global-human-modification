@@ -1,0 +1,219 @@
+{
+ "type": "Feature",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+  "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+  "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/render/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/scientific/v1.0.0/schema.json"
+ ],
+ "id": "human-accessibility-1995",
+ "collection": "human-accessibility",
+ "bbox": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "geometry": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     -180.0,
+     -59.5
+    ],
+    [
+     180.0,
+     -59.5
+    ],
+    [
+     180.0,
+     83.6
+    ],
+    [
+     -180.0,
+     83.6
+    ],
+    [
+     -180.0,
+     -59.5
+    ]
+   ]
+  ]
+ },
+ "properties": {
+  "title": "Human accessibility, 1995 (change series)",
+  "description": "Human modification of terrestrial ecosystems by human accessibility, nominal year 1995, 300 m. Part of the 1990-2020 change series: the record calls it \"consistent for the change datasets for 1990-2020\".",
+  "datetime": null,
+  "start_datetime": "1995-01-01T00:00:00Z",
+  "end_datetime": "1995-12-31T23:59:59Z",
+  "proj:code": "EPSG:4326",
+  "proj:shape": [
+   66792,
+   133584
+  ],
+  "proj:transform": [
+   0.0026949458523585646,
+   0.0,
+   -180.00082337073326,
+   0.0,
+   -0.0026949458523585646,
+   90.00041168536663
+  ],
+  "gsd": 300,
+  "ghm:epoch": 1995,
+  "ghm:series": "change",
+  "ghm:threat": "HI",
+  "ghm:zenodo_record": "16907328",
+  "renders": {
+   "default": {
+    "title": "Human accessibility, 0 to 0.1 (viridis, reversed; 0 transparent)",
+    "assets": [
+     "data"
+    ],
+    "colormap_name": "viridis",
+    "rescale": [
+     [
+      0.1,
+      0
+     ]
+    ],
+    "nodata": 0,
+    "resampling": "bilinear"
+   }
+  },
+  "sci:doi": "10.5281/zenodo.16907328",
+  "sci:citation": "Theobald, D.M., Oakleaf, J.R., Moncrieff, G., Voigt, M., Kiesecker, J. and Kennedy, C.M. (2025). Global extent and change in human modification of terrestrial ecosystems from 1990 to 2022. Scientific Data 12, 489. https://doi.org/10.1038/s41597-025-04892-2",
+  "updated": "2025-08-19T23:21:04Z"
+ },
+ "links": [
+  {
+   "rel": "root",
+   "href": "../../catalog.json",
+   "type": "application/json",
+   "title": "Global Human Modification v3"
+  },
+  {
+   "rel": "parent",
+   "href": "../collection.json",
+   "type": "application/json",
+   "title": "Human modification by human accessibility (300 m, 1990-2022)"
+  },
+  {
+   "rel": "collection",
+   "href": "../collection.json",
+   "type": "application/json",
+   "title": "Human modification by human accessibility (300 m, 1990-2022)"
+  },
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "type": "text/html",
+   "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/16907328",
+   "type": "text/html",
+   "title": "Zenodo record 16907328: Global human modification datasets of terrestrial ecosystems from 1990 to 2020"
+  },
+  {
+   "rel": "cite-as",
+   "href": "https://doi.org/10.5281/zenodo.16907328",
+   "type": "text/html",
+   "title": "Dataset DOI 10.5281/zenodo.16907328"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/global-human-modification/human-accessibility/human-accessibility-1995/human-accessibility-1995.json",
+   "type": "text/html",
+   "title": "Open in the data browser"
+  }
+ ],
+ "assets": {
+  "data": {
+   "href": "https://zenodo.org/api/records/16907328/files/HMv20240801_1995c_HI.tif/content",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "data",
+    "visual"
+   ],
+   "title": "Human accessibility, 1995, 300 m (COG on Zenodo)",
+   "description": "`HMv20240801_1995c_HI.tif` in Zenodo record 16907328, linked in place: One float32 band, the degree of human modification from 0.0 (none) to 1.0 (full), NaN outside mapped land (no nodata tag; NaN marks it). 133,584 x 66,792 pixels of 0.0026949459 degrees (300 m at the equator), EPSG:4326. DEFLATE, 256 px tiles, 5 internal overviews; GDAL's COG check passes. Statistics are over the internal overview at 1/8 resolution. Zenodo throttles heavy readers: see the agent guide before scripting reads.",
+   "file:size": 6319031521,
+   "file:checksum": "d501104f50850586ec55b083208f04a0b4b45a",
+   "data_type": "float32",
+   "raster:spatial_resolution": 300,
+   "raster:sampling": "area",
+   "bands": [
+    {
+     "name": "hm_hi",
+     "description": "Human modification, human accessibility (0.0 to 1.0)",
+     "data_type": "float32",
+     "statistics": {
+      "minimum": 0.0,
+      "maximum": 0.09,
+      "mean": 0.013153,
+      "stddev": 0.026017,
+      "valid_percent": 23.075
+     }
+    }
+   ]
+  },
+  "overview": {
+   "href": "./overview.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "overview"
+   ],
+   "title": "Human accessibility, 1995, web overview (about 2.4 km)",
+   "description": "8-bit RGBA picture of the 1995 layer in Web Mercator on the zoom 6 grid, coloured 0 to 0.1 in reversed viridis (yellow for a trace, through green and blue, to dark purple), as the item's render draws the data (alpha 0 where the source is NaN or 0). Rendered by tools/make_overview.py from the upstream COG's internal overview at 1/8 resolution. Its pixels are colours, not index values: use the data asset for analysis.",
+   "file:size": 42854642,
+   "file:checksum": "12201e613dc0b70d3d1b1d8ada6efd972b97b2546091c51a19d7d515b7d446c5b448",
+   "start_datetime": "1995-01-01T00:00:00Z",
+   "end_datetime": "1995-12-31T23:59:59Z",
+   "proj:code": "EPSG:3857",
+   "proj:shape": [
+    16384,
+    16384
+   ],
+   "proj:transform": [
+    2445.98490512564,
+    0.0,
+    -20037508.342789244,
+    0.0,
+    -2445.98490512564,
+    20037508.342789244
+   ],
+   "proj:bbox": [
+    -20037508.343,
+    -20037508.343,
+    20037508.343,
+    20037508.343
+   ],
+   "data_type": "uint8",
+   "bands": [
+    {
+     "name": "red",
+     "data_type": "uint8"
+    },
+    {
+     "name": "green",
+     "data_type": "uint8"
+    },
+    {
+     "name": "blue",
+     "data_type": "uint8"
+    },
+    {
+     "name": "alpha",
+     "data_type": "uint8",
+     "description": "255 where the source value is a number, 0 where it is NaN"
+    }
+   ]
+  }
+ }
+}

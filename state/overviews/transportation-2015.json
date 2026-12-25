@@ -1,0 +1,32 @@
+{
+ "item": "transportation-2015",
+ "source": "HMv20240801_2015c_TI.tif",
+ "source_md5": "fcb80b43e4137b3d7cc4cd46f939aca4",
+ "name": "transportation-2015.tif",
+ "size": 27141624,
+ "sha256": "669866d02cc50034b4bda12e7eb54e053655d9ca2f0855ce4c692423657de958",
+ "md5": "0c87da30acd0b8fa41fe6973bac36240",
+ "vmax": 0.65,
+ "ramp": "viridis",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 3.279
+}

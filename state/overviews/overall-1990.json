@@ -1,0 +1,32 @@
+{
+ "item": "overall-1990",
+ "source": "HMv20240801_1990c_AA.tif",
+ "source_md5": "c0062e42cacc017d74eb564a9738aacb",
+ "name": "overall-1990.tif",
+ "size": 41344040,
+ "sha256": "0496bd5f5390d9b65420128086104f845da81d7afff0a7135a5f3289004fbb5d",
+ "md5": "2e2d5e372c2ec3ca0d97357fab4ed062",
+ "vmax": 1.0,
+ "ramp": "viridis",
+ "zero_transparent": false,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 19.563,
+ "reverse": false
+}

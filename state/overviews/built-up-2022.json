@@ -1,0 +1,32 @@
+{
+ "item": "built-up-2022",
+ "source": "HMv20240801_2022s_BU_300.tif",
+ "source_md5": "395858e230f82aeb3b912c7503923478",
+ "name": "built-up-2022.tif",
+ "size": 17826131,
+ "sha256": "a6b595c6e26d04ce0502265311041ce797f1fab421fa626da2dc024698c27523",
+ "md5": "e36e161f85bb8dd3e9aeedf9ff15ed56",
+ "vmax": 1.0,
+ "ramp": "magma",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 2.051
+}

@@ -1,0 +1,32 @@
+{
+ "item": "overall-2020",
+ "source": "HMv20240801_2020c_AA.tif",
+ "source_md5": "faa86714ef11b1f2a481324b141522ff",
+ "name": "overall-2020.tif",
+ "size": 43632948,
+ "sha256": "32771640b1ba77bd52d1cf07c191feec8546b933ebfaa8851df639b00c688f6a",
+ "md5": "f965b5cc3e16325b4b0a970486bc6c36",
+ "vmax": 1.0,
+ "ramp": "viridis",
+ "reverse": false,
+ "zero_transparent": false,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 19.563
+}

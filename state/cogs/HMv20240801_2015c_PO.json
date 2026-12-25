@@ -1,0 +1,141 @@
+{
+ "key": "HMv20240801_2015c_PO.tif",
+ "record": "16907328",
+ "size": 2366867905,
+ "md5": "a16e37c02308ee0366f200f6c1e48dda",
+ "cog": {
+  "valid": false,
+  "errors": [
+   "The file is greater than 512xH or Wx512, but is not tiled"
+  ],
+  "warnings": [
+   "The file is greater than 512xH or Wx512, it is recommended to include internal overviews"
+  ],
+  "layout": null,
+  "compression": "DEFLATE",
+  "predictor": "2",
+  "header_bytes": 2200000,
+  "data_offsets": {
+   "main": 446265562
+  }
+ },
+ "grid": {
+  "shape": [
+   53805,
+   133584
+  ],
+  "transform": [
+   0.0026949458523585646,
+   0.0,
+   -180.00082337073326,
+   0.0,
+   -0.0026949458523585646,
+   85.00128712924149
+  ],
+  "epsg": 4326,
+  "data_type": "float32",
+  "nodata": null,
+  "block": [
+   133584,
+   1
+  ],
+  "overviews": []
+ },
+ "sample": {
+  "level": null,
+  "file": "work/sample/HMv20240801_2015c_PO.tif",
+  "factor": 8,
+  "method": "a whole copy (md5 checked), averaged over 8 x 8 pixels",
+  "shape": [
+   6726,
+   16698
+  ],
+  "range": [
+   0,
+   2366867905
+  ],
+  "bytes": 2366867905
+ },
+ "hosted": {
+  "name": "HMv20240801_2015c_PO.tif",
+  "size": 2284523532,
+  "sha256": "a1473f0ae670484ab55bdff5bb49cd96dd15210cf61c0a12780f9c003a5fe75c",
+  "md5": "e4dfce55973cd348dbf8dd56dff6f2ef",
+  "source_md5": "a16e37c02308ee0366f200f6c1e48dda",
+  "band_checksum": 64404,
+  "block": [
+   256,
+   256
+  ],
+  "overviews": [
+   [
+    26902,
+    66792
+   ],
+   [
+    13451,
+    33396
+   ],
+   [
+    6725,
+    16698
+   ],
+   [
+    3362,
+    8349
+   ],
+   [
+    1681,
+    4174
+   ],
+   [
+    840,
+    2087
+   ],
+   [
+    420,
+    1043
+   ],
+   [
+    210,
+    521
+   ],
+   [
+    105,
+    260
+   ],
+   [
+    52,
+    130
+   ]
+  ],
+  "warnings": []
+ },
+ "stats": {
+  "pixels": 112310748,
+  "valid": 32871151,
+  "valid_percent": 29.268,
+  "minimum": 0.0,
+  "maximum": 0.09,
+  "mean": 0.003987,
+  "stddev": 0.005831,
+  "percentiles": {
+   "p50": 0.001949,
+   "p90": 0.009919,
+   "p98": 0.02191,
+   "p99": 0.028533,
+   "p99_9": 0.053385
+  },
+  "positive_percent": 98.922,
+  "positive_p98": 0.022008,
+  "classes": [
+   29631203,
+   3239948,
+   0,
+   0,
+   0
+  ],
+  "below_zero": 0,
+  "above_one": 0
+ }
+}

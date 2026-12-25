@@ -1,0 +1,32 @@
+{
+ "item": "built-up-2015",
+ "source": "HMv20240801_2015c_BU.tif",
+ "source_md5": "ee425e26f257edfaf6e7fbf99b6dad9d",
+ "name": "built-up-2015.tif",
+ "size": 13903186,
+ "sha256": "b4297c0697c206234eae3ec0d93c1707aedd5ea3d730ca201e5c378400152f19",
+ "md5": "dfcce3272e6e07d9cb4fa057392e7ff6",
+ "vmax": 1.0,
+ "ramp": "magma",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 1.753
+}

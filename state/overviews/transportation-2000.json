@@ -1,0 +1,32 @@
+{
+ "item": "transportation-2000",
+ "source": "HMv20240801_2000c_TI.tif",
+ "source_md5": "b6cc4a142d8fe66e767361dd3b7c970f",
+ "name": "transportation-2000.tif",
+ "size": 26186393,
+ "sha256": "e35f1acd144d3cbf2ab6b1540bb643e0bdbb4e8d698a19f1cbea3a68e142d8f8",
+ "md5": "b5a1f279f70c5d457094e7d8ac3051c2",
+ "vmax": 0.65,
+ "ramp": "viridis",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 3.279
+}

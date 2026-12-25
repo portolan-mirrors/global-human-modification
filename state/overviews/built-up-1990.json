@@ -1,0 +1,32 @@
+{
+ "item": "built-up-1990",
+ "source": "HMv20240801_1990c_BU.tif",
+ "source_md5": "6fbe49c4479df6c6f7a472f11636e773",
+ "name": "built-up-1990.tif",
+ "size": 11384939,
+ "sha256": "09ce35d5931e8d62cdfe590d6c0aab7cc419bfa2be8cfd7cc309f04dd51e62f2",
+ "md5": "1b1440e6307ab1e47f2035b8d9c7f085",
+ "vmax": 1.0,
+ "ramp": "magma",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 1.496
+}

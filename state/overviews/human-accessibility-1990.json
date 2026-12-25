@@ -1,0 +1,32 @@
+{
+ "item": "human-accessibility-1990",
+ "source": "HMv20240801_1990c_HI.tif",
+ "source_md5": "c669695926dce608a718a63c9e8605c4",
+ "name": "human-accessibility-1990.tif",
+ "size": 42665515,
+ "sha256": "bd8284df8924503b737755fdabe2a1be8e4b7768aa791dece91756ce17f23e7d",
+ "md5": "b7a3de4887ff3c69412d7156f3eafc09",
+ "vmax": 0.1,
+ "ramp": "viridis",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 10.671
+}

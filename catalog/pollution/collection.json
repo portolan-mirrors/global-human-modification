@@ -1,0 +1,396 @@
+{
+ "type": "Collection",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+  "https://stac-extensions.github.io/item-assets/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+  "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/render/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/contacts/v1.0.0/schema.json"
+ ],
+ "id": "pollution",
+ "title": "Human modification by pollution (300 m, 1990-2022)",
+ "description": "The pollution threat class (IUCN class 9) of Theobald et al. (2025)'s human modification index, at 300 m for every land pixel except Antarctica, from 0.0 (unmodified) to 1.0 (fully modified). One item per epoch: 7 epochs of the 1990-2020 change series and the 2022 map, which the authors say not to compare with the series. The GeoTIFFs stay on [Zenodo](https://zenodo.org/records/16907328); this mirror adds the item JSON, an item index, web overviews and documentation. Read the [agent guide](AGENTS.md) before scripting reads: Zenodo throttles heavy readers.",
+ "keywords": [
+  "human modification",
+  "human pressure",
+  "human footprint",
+  "gHM",
+  "IUCN threats",
+  "biodiversity",
+  "30x30",
+  "land use",
+  "300 m",
+  "global",
+  "time series",
+  "pollution"
+ ],
+ "license": "CC-BY-4.0",
+ "providers": [
+  {
+   "name": "David M. Theobald (Conservation Planning Technologies) and The Nature Conservancy",
+   "roles": [
+    "producer",
+    "licensor"
+   ],
+   "url": "https://doi.org/10.1038/s41597-025-04892-2",
+   "description": "Theobald, Oakleaf, Moncrieff, Voigt, Kiesecker and Kennedy made the datasets in Google Earth Engine and publish them on Zenodo under CC BY 4.0."
+  },
+  {
+   "name": "Portolan Mirrors",
+   "roles": [
+    "host"
+   ],
+   "url": "https://source.coop/portolan-mirrors/global-human-modification",
+   "email": "nissim@radiant.earth",
+   "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The GeoTIFFs stay on Zenodo."
+  }
+ ],
+ "contacts": [
+  {
+   "name": "Portolan Mirrors",
+   "organization": "Portolan Mirrors",
+   "roles": [
+    "maintainer"
+   ],
+   "emails": [
+    {
+     "value": "nissim@radiant.earth"
+    }
+   ]
+  }
+ ],
+ "extent": {
+  "spatial": {
+   "bbox": [
+    [
+     -180.0,
+     -59.5,
+     180.0,
+     83.6
+    ]
+   ]
+  },
+  "temporal": {
+   "interval": [
+    [
+     "1990-01-01T00:00:00Z",
+     "2022-12-31T23:59:59Z"
+    ]
+   ]
+  }
+ },
+ "updated": "2025-08-19T23:25:07Z",
+ "sci:citation": "Theobald, D.M., Oakleaf, J.R., Moncrieff, G., Voigt, M., Kiesecker, J. and Kennedy, C.M. (2025). Global extent and change in human modification of terrestrial ecosystems from 1990 to 2022. Scientific Data 12, 489. https://doi.org/10.1038/s41597-025-04892-2",
+ "sci:doi": "10.1038/s41597-025-04892-2",
+ "summaries": {
+  "ghm:epoch": [
+   1990,
+   1995,
+   2000,
+   2005,
+   2010,
+   2015,
+   2020,
+   2022
+  ],
+  "ghm:series": [
+   "change",
+   "static"
+  ],
+  "ghm:threat": [
+   "PO"
+  ],
+  "gsd": [
+   300
+  ],
+  "proj:code": [
+   "EPSG:4326"
+  ]
+ },
+ "renders": {
+  "default": {
+   "title": "Pollution, 0 to 0.05 (magma, reversed; 0 transparent)",
+   "assets": [
+    "data"
+   ],
+   "colormap_name": "magma",
+   "rescale": [
+    [
+     0.05,
+     0
+    ]
+   ],
+   "nodata": 0,
+   "resampling": "bilinear"
+  }
+ },
+ "item_assets": {
+  "data": {
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "data",
+    "visual"
+   ],
+   "title": "Human modification, 300 m (COG on Zenodo)",
+   "data_type": "float32",
+   "raster:spatial_resolution": 300
+  },
+  "overview": {
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "overview"
+   ],
+   "title": "Web overview (about 2.4 km, RGBA)"
+  }
+ },
+ "links": [
+  {
+   "rel": "root",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "Global Human Modification v3"
+  },
+  {
+   "rel": "parent",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "Global Human Modification v3"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "Collection README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Collection agent guide"
+  },
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "type": "text/html",
+   "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+  },
+  {
+   "rel": "license",
+   "href": "https://zenodo.org/records/16907328",
+   "type": "text/html",
+   "title": "Zenodo record 16907328 (1990-2020 change series): licence cc-by-4.0"
+  },
+  {
+   "rel": "license",
+   "href": "https://zenodo.org/records/14502573",
+   "type": "text/html",
+   "title": "Zenodo record 14502573 (2022 map): licence cc-by-4.0"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/16907328",
+   "type": "text/html",
+   "title": "Zenodo record 16907328: Global human modification datasets of terrestrial ecosystems from 1990 to 2020"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/14502573",
+   "type": "text/html",
+   "title": "Zenodo record 14502573: Global human modification datasets of terrestrial ecosystems for 2022"
+  },
+  {
+   "rel": "cite-as",
+   "href": "https://doi.org/10.1038/s41597-025-04892-2",
+   "type": "text/html",
+   "title": "Theobald et al. (2025), Scientific Data 12, 489"
+  },
+  {
+   "rel": "related",
+   "href": "https://developers.google.com/earth-engine/datasets/catalog/TNC_HM_v3_90m_s",
+   "type": "text/html",
+   "title": "Earth Engine catalog: TNC Global Human Modification v3 (2022, 90 m, not in this mirror)"
+  },
+  {
+   "rel": "related",
+   "href": "https://hm-30x30.projects.earthengine.app/view/hm-v3",
+   "type": "text/html",
+   "title": "The authors' Earth Engine viewer for Human Modification v3"
+  },
+  {
+   "rel": "item",
+   "href": "./pollution-1990/pollution-1990.json",
+   "type": "application/geo+json",
+   "title": "Pollution, 1990 (change series)"
+  },
+  {
+   "rel": "item",
+   "href": "./pollution-1995/pollution-1995.json",
+   "type": "application/geo+json",
+   "title": "Pollution, 1995 (change series)"
+  },
+  {
+   "rel": "item",
+   "href": "./pollution-2000/pollution-2000.json",
+   "type": "application/geo+json",
+   "title": "Pollution, 2000 (change series)"
+  },
+  {
+   "rel": "item",
+   "href": "./pollution-2005/pollution-2005.json",
+   "type": "application/geo+json",
+   "title": "Pollution, 2005 (change series)"
+  },
+  {
+   "rel": "item",
+   "href": "./pollution-2010/pollution-2010.json",
+   "type": "application/geo+json",
+   "title": "Pollution, 2010 (change series)"
+  },
+  {
+   "rel": "item",
+   "href": "./pollution-2015/pollution-2015.json",
+   "type": "application/geo+json",
+   "title": "Pollution, 2015 (change series)"
+  },
+  {
+   "rel": "item",
+   "href": "./pollution-2020/pollution-2020.json",
+   "type": "application/geo+json",
+   "title": "Pollution, 2020 (change series)"
+  },
+  {
+   "rel": "item",
+   "href": "./pollution-2022/pollution-2022.json",
+   "type": "application/geo+json",
+   "title": "Pollution, 2022 (2022 map)"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/global-human-modification/pollution/collection.json",
+   "type": "text/html",
+   "title": "Open in the data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/global-human-modification",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/global-human-modification/issues",
+   "type": "text/html",
+   "title": "Report a problem"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/global-human-modification",
+   "type": "text/html",
+   "title": "Hosting repository on Source Cooperative"
+  }
+ ],
+ "assets": {
+  "items": {
+   "href": "./items.parquet",
+   "type": "application/vnd.apache.parquet",
+   "roles": [
+    "collection-mirror"
+   ],
+   "title": "Item index (stac-geoparquet)",
+   "description": "Every item of this collection, one row per epoch.",
+   "file:size": 35010,
+   "file:checksum": "12205e96fd5ad9affdcef09a4ffebfa1c84c1764d33a5f703a8ed00732f82907b5e6"
+  },
+  "overview": {
+   "href": "./pollution-2022/overview.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "overview",
+    "visual"
+   ],
+   "title": "Pollution, 2022 (newest epoch), web overview",
+   "description": "8-bit RGBA picture of the 2022 layer in Web Mercator on the zoom 6 grid, coloured 0 to 0.05 in reversed magma (pale yellow for a trace, through orange, pink and purple, to black), as the item's render draws the data (alpha 0 where the source is NaN or 0). Rendered by tools/make_overview.py from the upstream COG's internal overview at 1/8 resolution. Its pixels are colours, not index values: use the data asset for analysis.",
+   "file:size": 28805451,
+   "file:checksum": "1220a10003590726591ccf09b9199d9871b7522b2b058ce913deec607b87dde711a1",
+   "start_datetime": "2022-01-01T00:00:00Z",
+   "end_datetime": "2022-12-31T23:59:59Z",
+   "proj:code": "EPSG:3857",
+   "proj:shape": [
+    16384,
+    16384
+   ],
+   "proj:transform": [
+    2445.98490512564,
+    0.0,
+    -20037508.342789244,
+    0.0,
+    -2445.98490512564,
+    20037508.342789244
+   ],
+   "proj:bbox": [
+    -20037508.343,
+    -20037508.343,
+    20037508.343,
+    20037508.343
+   ],
+   "data_type": "uint8",
+   "bands": [
+    {
+     "name": "red",
+     "data_type": "uint8"
+    },
+    {
+     "name": "green",
+     "data_type": "uint8"
+    },
+    {
+     "name": "blue",
+     "data_type": "uint8"
+    },
+    {
+     "name": "alpha",
+     "data_type": "uint8",
+     "description": "255 where the source value is a number, 0 where it is NaN"
+    }
+   ]
+  },
+  "style-2022": {
+   "href": "./styles/2022.json",
+   "type": "application/vnd.mapbox.style+json",
+   "roles": [
+    "style",
+    "default"
+   ],
+   "title": "Pollution, 2022 (2022 map)",
+   "description": "Pollution in 2022 over Esri World Light Gray, 0 to 0.05 in reversed magma (pale yellow for a trace, through orange, pink and purple, to black); values above 0.05 take the top colour. Zooms 0 to 6 draw the 2.4 km overview COG on Source Cooperative; from zoom 7 the 300 m COG on Zenodo, coloured in the client by maplibre-cog-protocol with its closest scheme (`#color:CartoSunsetDark,0,0.05,c`). NaN (sea, unmapped land) is transparent; 0 is transparent in the overview, but maplibre-cog-protocol cannot make a value transparent, so from zoom 7 land this threat does not reach takes the ramp's lowest colour. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 2111,
+   "file:checksum": "12200b128c8fe0ecd51fbb3f251319e76db486408fc84eddc85e1a60ae879a655272"
+  },
+  "style-1990": {
+   "href": "./styles/1990.json",
+   "type": "application/vnd.mapbox.style+json",
+   "roles": [
+    "style"
+   ],
+   "title": "Pollution, 1990 (change series start)",
+   "description": "Pollution in 1990 over Esri World Light Gray, 0 to 0.05 in reversed magma (pale yellow for a trace, through orange, pink and purple, to black); values above 0.05 take the top colour. Zooms 0 to 6 draw the 2.4 km overview COG on Source Cooperative; from zoom 7 the 300 m COG on Zenodo, coloured in the client by maplibre-cog-protocol with its closest scheme (`#color:CartoSunsetDark,0,0.05,c`). NaN (sea, unmapped land) is transparent; 0 is transparent in the overview, but maplibre-cog-protocol cannot make a value transparent, so from zoom 7 land this threat does not reach takes the ramp's lowest colour. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 2107,
+   "file:checksum": "122084de243cab1ac156e83096db8daa9bfb3034dc7d1080e2721d13d1324c341aba"
+  },
+  "thumbnail": {
+   "href": "./thumbnail.png",
+   "type": "image/png",
+   "roles": [
+    "thumbnail"
+   ],
+   "title": "Thumbnail",
+   "description": "The 2022 web overview of the land between 60 S and 84 N over Esri World Light Gray, rendered by tools/make_thumbnail.py.",
+   "file:size": 322812,
+   "file:checksum": "12205c2ecea48570c5347bfee024c1dfa2a9f34e9e6bd34cecd56eb634d20b5f1607"
+  }
+ }
+}

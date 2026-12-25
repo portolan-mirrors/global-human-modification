@@ -1,0 +1,32 @@
+{
+ "item": "pollution-2010",
+ "source": "HMv20240801_2010c_PO.tif",
+ "source_md5": "726e30fee2b99158dd5bee479cf3532a",
+ "name": "pollution-2010.tif",
+ "size": 19997607,
+ "sha256": "4fd2f7e2fac82a9687866dde7a760de7c6602bb19c8bf217044860f6fcd8e98c",
+ "md5": "f66e37319b2f1944c08b4cae31599da4",
+ "vmax": 0.05,
+ "ramp": "magma",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 19.765
+}

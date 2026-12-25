@@ -1,0 +1,394 @@
+{
+ "change": {
+  "record": "16907328",
+  "concept": "14449494",
+  "doi": "10.5281/zenodo.16907328",
+  "title": "Global human modification datasets of terrestrial ecosystems from 1990 to 2020",
+  "license": "cc-by-4.0",
+  "publication_date": "2025-04-10",
+  "updated": "2025-08-19T23:21:04.803707+00:00",
+  "files": [
+   {
+    "key": "GHMv3_SummaryStats_20250409.zip",
+    "size": 3550829,
+    "md5": "c8c5f636877d8d49244b1d26eb923b47"
+   },
+   {
+    "key": "HMv20240801_1990c_AA.tif",
+    "size": 9419963515,
+    "md5": "c0062e42cacc017d74eb564a9738aacb"
+   },
+   {
+    "key": "HMv20240801_1990c_AG.tif",
+    "size": 3086048985,
+    "md5": "ca0cd6daca84b41fc3a520a3e7034cc1"
+   },
+   {
+    "key": "HMv20240801_1990c_BU.tif",
+    "size": 446271493,
+    "md5": "6fbe49c4479df6c6f7a472f11636e773"
+   },
+   {
+    "key": "HMv20240801_1990c_EX.tif",
+    "size": 111766128,
+    "md5": "059a9095c5a221a6c78bcbcfff33b5dd"
+   },
+   {
+    "key": "HMv20240801_1990c_FR.tif",
+    "size": 90047729,
+    "md5": "5e677c9265b6699edd84e1442e7a7683"
+   },
+   {
+    "key": "HMv20240801_1990c_HI.tif",
+    "size": 6309826885,
+    "md5": "c669695926dce608a718a63c9e8605c4"
+   },
+   {
+    "key": "HMv20240801_1990c_NS.tif",
+    "size": 79231858,
+    "md5": "fe3bb6f26aaea9c4e355bb0d6d7980ba"
+   },
+   {
+    "key": "HMv20240801_1990c_PO.tif",
+    "size": 9376984835,
+    "md5": "4eb0229f9367f8c12ebad5a8b8690282"
+   },
+   {
+    "key": "HMv20240801_1990c_TI.tif",
+    "size": 332092950,
+    "md5": "b398f4b8a0656f27c6b776ddfe00988f"
+   },
+   {
+    "key": "HMv20240801_1995c_AA.tif",
+    "size": 9425139971,
+    "md5": "a4de37fac993955681d5342cab9d5abe"
+   },
+   {
+    "key": "HMv20240801_1995c_AG.tif",
+    "size": 3026036638,
+    "md5": "63674a8576a808601308cc427475fe5d"
+   },
+   {
+    "key": "HMv20240801_1995c_BU.tif",
+    "size": 462248046,
+    "md5": "6395d96d064b99b457d8062151e4e471"
+   },
+   {
+    "key": "HMv20240801_1995c_EX.tif",
+    "size": 111766126,
+    "md5": "8f7e61fe07679d1e0e80e30666de480d"
+   },
+   {
+    "key": "HMv20240801_1995c_FR.tif",
+    "size": 90047730,
+    "md5": "ae11dfd6b70d9a76a8bc6cbe276b913b"
+   },
+   {
+    "key": "HMv20240801_1995c_HI.tif",
+    "size": 6319031521,
+    "md5": "4f50850586ec55b083208f04a0b4b45a"
+   },
+   {
+    "key": "HMv20240801_1995c_NS.tif",
+    "size": 79639603,
+    "md5": "4e5686784cebea90468efc1de1882a0c"
+   },
+   {
+    "key": "HMv20240801_1995c_PO.tif",
+    "size": 9386784620,
+    "md5": "1047eca1e78c4ba33d588baff067fc1e"
+   },
+   {
+    "key": "HMv20240801_1995c_TI.tif",
+    "size": 356585926,
+    "md5": "20ff039dc6d59c4bf62694040b895452"
+   },
+   {
+    "key": "HMv20240801_2000c_AA.tif",
+    "size": 9483121863,
+    "md5": "f9b68bc9e4943063389c3de708c1d3fb"
+   },
+   {
+    "key": "HMv20240801_2000c_AG.tif",
+    "size": 3018878177,
+    "md5": "fb3952f8cd8919eb53ea5f8ba1a9f6ab"
+   },
+   {
+    "key": "HMv20240801_2000c_BU.tif",
+    "size": 474563640,
+    "md5": "ed293553f05d747bb2deefb86ee3b1d1"
+   },
+   {
+    "key": "HMv20240801_2000c_EX.tif",
+    "size": 111766130,
+    "md5": "8c8312d5382905637b23dd29d9e12375"
+   },
+   {
+    "key": "HMv20240801_2000c_FR.tif",
+    "size": 90047718,
+    "md5": "cb8c3c4cf66376be88612ffd8770091f"
+   },
+   {
+    "key": "HMv20240801_2000c_HI.tif",
+    "size": 6332251226,
+    "md5": "5d80eea2d19b0cce954603a352f6c53b"
+   },
+   {
+    "key": "HMv20240801_2000c_NS.tif",
+    "size": 79926580,
+    "md5": "2f54ce41233e9547d68e601e872ffd81"
+   },
+   {
+    "key": "HMv20240801_2000c_PO.tif",
+    "size": 9451677201,
+    "md5": "24871024c76f30da7301d00d3e6902f7"
+   },
+   {
+    "key": "HMv20240801_2000c_TI.tif",
+    "size": 374468178,
+    "md5": "b6cc4a142d8fe66e767361dd3b7c970f"
+   },
+   {
+    "key": "HMv20240801_2005c_AA.tif",
+    "size": 9494472587,
+    "md5": "d58f015826018abb0d53ec23642a39da"
+   },
+   {
+    "key": "HMv20240801_2005c_AG.tif",
+    "size": 3055910859,
+    "md5": "0bd17f29a4a6fe49811c2d78663b00cf"
+   },
+   {
+    "key": "HMv20240801_2005c_BU.tif",
+    "size": 495415776,
+    "md5": "2d08aa8f239e9e96808fa5919cbf1aa4"
+   },
+   {
+    "key": "HMv20240801_2005c_EX.tif",
+    "size": 111822666,
+    "md5": "8464c3cb56aa30430b41c5bc41f0bd76"
+   },
+   {
+    "key": "HMv20240801_2005c_FR.tif",
+    "size": 124684542,
+    "md5": "1817ed06e24f5bd0ac31fb9c975f6154"
+   },
+   {
+    "key": "HMv20240801_2005c_HI.tif",
+    "size": 6339248753,
+    "md5": "3b8a9316ee566899ac599ad28022c0c6"
+   },
+   {
+    "key": "HMv20240801_2005c_NS.tif",
+    "size": 80173969,
+    "md5": "42df669926253913fce79439fcbb5101"
+   },
+   {
+    "key": "HMv20240801_2005c_PO.tif",
+    "size": 9461051770,
+    "md5": "240224700689c05e7965e781b1e1f143"
+   },
+   {
+    "key": "HMv20240801_2005c_TI.tif",
+    "size": 379484009,
+    "md5": "c741dbc34240d739be8dd625a71b5753"
+   },
+   {
+    "key": "HMv20240801_2010c_AA.tif",
+    "size": 9498188999,
+    "md5": "afb6d3f231f82cb815b62a67254fcb3d"
+   },
+   {
+    "key": "HMv20240801_2010c_AG.tif",
+    "size": 3058386390,
+    "md5": "db089909ac056c43f48289128a2d0269"
+   },
+   {
+    "key": "HMv20240801_2010c_BU.tif",
+    "size": 513952975,
+    "md5": "efa0209e3ba6a223a450bd2bdd325bef"
+   },
+   {
+    "key": "HMv20240801_2010c_EX.tif",
+    "size": 111882106,
+    "md5": "729fc3a59f34f09c8fd2ac0fccd0a507"
+   },
+   {
+    "key": "HMv20240801_2010c_FR.tif",
+    "size": 161541849,
+    "md5": "0f4099787b23e9f8869f62e582f6a740"
+   },
+   {
+    "key": "HMv20240801_2010c_HI.tif",
+    "size": 6350845248,
+    "md5": "476b7f9c4063f27681630a636e46669b"
+   },
+   {
+    "key": "HMv20240801_2010c_NS.tif",
+    "size": 80447652,
+    "md5": "85a4550f08e8b4aa9b36b10c6890d7ce"
+   },
+   {
+    "key": "HMv20240801_2010c_PO.tif",
+    "size": 9462946267,
+    "md5": "726e30fee2b99158dd5bee479cf3532a"
+   },
+   {
+    "key": "HMv20240801_2010c_TI.tif",
+    "size": 394706033,
+    "md5": "e204a8f44f1476bd2c2ed32d4d9caabb"
+   },
+   {
+    "key": "HMv20240801_2015c_AA.tif",
+    "size": 9497743277,
+    "md5": "57591b61b5d5c359cf2ebad615ce8e6d"
+   },
+   {
+    "key": "HMv20240801_2015c_AG.tif",
+    "size": 2764234663,
+    "md5": "aa4b67dfa629d204c552712dad69fa3f"
+   },
+   {
+    "key": "HMv20240801_2015c_BU.tif",
+    "size": 536364145,
+    "md5": "ee425e26f257edfaf6e7fbf99b6dad9d"
+   },
+   {
+    "key": "HMv20240801_2015c_EX.tif",
+    "size": 112685531,
+    "md5": "3ffefa8ef4bc4a545baf53ac697c4a0b"
+   },
+   {
+    "key": "HMv20240801_2015c_FR.tif",
+    "size": 205376217,
+    "md5": "d5ce8ddd0260ed8b5794804cf297d527"
+   },
+   {
+    "key": "HMv20240801_2015c_HI.tif",
+    "size": 6356652886,
+    "md5": "b1264415de341ee3f87fa7addc1c0e65"
+   },
+   {
+    "key": "HMv20240801_2015c_NS.tif",
+    "size": 80597887,
+    "md5": "37e72f25bfc6901044f088b7f54d485b"
+   },
+   {
+    "key": "HMv20240801_2015c_PO.tif",
+    "size": 2366867905,
+    "md5": "a16e37c02308ee0366f200f6c1e48dda"
+   },
+   {
+    "key": "HMv20240801_2015c_TI.tif",
+    "size": 394279426,
+    "md5": "fcb80b43e4137b3d7cc4cd46f939aca4"
+   },
+   {
+    "key": "HMv20240801_2020c_AA.tif",
+    "size": 9499541292,
+    "md5": "faa86714ef11b1f2a481324b141522ff"
+   },
+   {
+    "key": "HMv20240801_2020c_AG.tif",
+    "size": 2769878516,
+    "md5": "979310d7b82386f40c8ac6b3a184b993"
+   },
+   {
+    "key": "HMv20240801_2020c_BU.tif",
+    "size": 541784104,
+    "md5": "441011af9c4d0a3075a427f63c097acc"
+   },
+   {
+    "key": "HMv20240801_2020c_EX.tif",
+    "size": 113247837,
+    "md5": "bdc8b9856287dfebac4af0e96af00ed4"
+   },
+   {
+    "key": "HMv20240801_2020c_FR.tif",
+    "size": 252843670,
+    "md5": "cabbcf7cfc6e114d74e6aa9d943f0831"
+   },
+   {
+    "key": "HMv20240801_2020c_HI.tif",
+    "size": 6371534244,
+    "md5": "9a1fe21a721102a226097f73cc1d09ed"
+   },
+   {
+    "key": "HMv20240801_2020c_NS.tif",
+    "size": 80624929,
+    "md5": "eeae4b154c5411405a38b4b3c9e9912f"
+   },
+   {
+    "key": "HMv20240801_2020c_PO.tif",
+    "size": 9467003356,
+    "md5": "f4a3cb17e6b2099872cab20f9fe41e26"
+   },
+   {
+    "key": "HMv20240801_2020c_TI.tif",
+    "size": 395074923,
+    "md5": "4a5d7882ad1a0a1602f0b28a67e980af"
+   }
+  ]
+ },
+ "static": {
+  "record": "14502573",
+  "concept": "14502572",
+  "doi": "10.5281/zenodo.14502573",
+  "title": "Global human modification datasets of terrestrial ecosystems for 2022",
+  "license": "cc-by-4.0",
+  "publication_date": "2024-12-16",
+  "updated": "2025-08-19T23:25:07.189868+00:00",
+  "files": [
+   {
+    "key": "GHMv3_SummaryStats_20241217.zip",
+    "size": 3424463,
+    "md5": "679dd635a79e6d8194cfe0b926215034"
+   },
+   {
+    "key": "HMv20240801_2022s_AA_300.tif",
+    "size": 9281883763,
+    "md5": "41719a65898c22b5ab74529b2c1052f2"
+   },
+   {
+    "key": "HMv20240801_2022s_AG_300.tif",
+    "size": 3187656282,
+    "md5": "a11cd6781e836a4300b781d133e99c49"
+   },
+   {
+    "key": "HMv20240801_2022s_BU_300.tif",
+    "size": 713405256,
+    "md5": "395858e230f82aeb3b912c7503923478"
+   },
+   {
+    "key": "HMv20240801_2022s_EX_300.tif",
+    "size": 139156609,
+    "md5": "ca09a76998988ca35548688aa82b90da"
+   },
+   {
+    "key": "HMv20240801_2022s_FR_300.tif",
+    "size": 253178416,
+    "md5": "dd75266f488cae41152f1cbb29d5d65d"
+   },
+   {
+    "key": "HMv20240801_2022s_HI_300.tif",
+    "size": 6367191664,
+    "md5": "cc1318ed64cf6f3b978faffa0b90b4af"
+   },
+   {
+    "key": "HMv20240801_2022s_NS_300.tif",
+    "size": 82890130,
+    "md5": "1b59b5d3e61f45328469182395170dea"
+   },
+   {
+    "key": "HMv20240801_2022s_PO_300.tif",
+    "size": 8510579461,
+    "md5": "7074bdb7489d328077152958d08a4f8c"
+   },
+   {
+    "key": "HMv20240801_2022s_TI_300.tif",
+    "size": 1055084692,
+    "md5": "a3ad786908fda7c5425419b41423f774"
+   }
+  ]
+ }
+}

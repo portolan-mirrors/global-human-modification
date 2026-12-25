@@ -1,0 +1,32 @@
+{
+ "item": "agriculture-2005",
+ "source": "HMv20240801_2005c_AG.tif",
+ "source_md5": "0bd17f29a4a6fe49811c2d78663b00cf",
+ "name": "agriculture-2005.tif",
+ "size": 38348794,
+ "sha256": "5ee600a469bb5a5944cb266755b0b92e9dabaa9c971634d413eb3633a16bb010",
+ "md5": "5dfca4aee5dc00abc604e910e5e5140e",
+ "vmax": 0.5,
+ "ramp": "ylgn",
+ "reverse": false,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 9.215
+}

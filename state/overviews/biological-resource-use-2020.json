@@ -1,0 +1,32 @@
+{
+ "item": "biological-resource-use-2020",
+ "source": "HMv20240801_2020c_FR.tif",
+ "source_md5": "cabbcf7cfc6e114d74e6aa9d943f0831",
+ "name": "biological-resource-use-2020.tif",
+ "size": 10126935,
+ "sha256": "8b6e0d75dd60129eaa5e675114b17ec29144b7bdf5b747784096cfe8583588db",
+ "md5": "8e8f7050c9522f86ae72cbc027408db1",
+ "vmax": 0.3,
+ "ramp": "ylgn",
+ "reverse": false,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 0.769
+}

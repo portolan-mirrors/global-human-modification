@@ -1,0 +1,32 @@
+{
+ "item": "biological-resource-use-2022",
+ "source": "HMv20240801_2022s_FR_300.tif",
+ "source_md5": "dd75266f488cae41152f1cbb29d5d65d",
+ "name": "biological-resource-use-2022.tif",
+ "size": 10142571,
+ "sha256": "58e417931437357b90013720021a976b35cf74351a6b83aaa6dfc5e4e16f0ce4",
+ "md5": "7dde70423b0c60ffbe6e17533037c252",
+ "vmax": 0.3,
+ "ramp": "ylgn",
+ "reverse": false,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 0.771
+}

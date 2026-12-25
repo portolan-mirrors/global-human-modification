@@ -1,0 +1,32 @@
+{
+ "item": "built-up-2020",
+ "source": "HMv20240801_2020c_BU.tif",
+ "source_md5": "441011af9c4d0a3075a427f63c097acc",
+ "name": "built-up-2020.tif",
+ "size": 14613688,
+ "sha256": "edead84e9a92b75e38b8d8c902a7a46d4b797bc851b7d45edee60fca73b80ed7",
+ "md5": "dc7dbffea1d7a4982754ff154c5a9a27",
+ "vmax": 1.0,
+ "ramp": "magma",
+ "reverse": true,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 1.824
+}

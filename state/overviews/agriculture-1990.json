@@ -1,0 +1,32 @@
+{
+ "item": "agriculture-1990",
+ "source": "HMv20240801_1990c_AG.tif",
+ "source_md5": "ca0cd6daca84b41fc3a520a3e7034cc1",
+ "name": "agriculture-1990.tif",
+ "size": 38166899,
+ "sha256": "2cb55ebcae7ec04d972657df0607c75b81f7ecf9c96db56b4c2be4a263850a22",
+ "md5": "673c9d84a1f398facf8419fbb78cdeaf",
+ "vmax": 0.5,
+ "ramp": "ylgn",
+ "reverse": false,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 9.199
+}

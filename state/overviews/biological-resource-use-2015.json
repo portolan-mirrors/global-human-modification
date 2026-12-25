@@ -1,0 +1,32 @@
+{
+ "item": "biological-resource-use-2015",
+ "source": "HMv20240801_2015c_FR.tif",
+ "source_md5": "d5ce8ddd0260ed8b5794804cf297d527",
+ "name": "biological-resource-use-2015.tif",
+ "size": 7975618,
+ "sha256": "704d3137f16e00a7713b353786c168ae112bc4d75a5da7025117ca89400e2796",
+ "md5": "a841a6a6b52d32105f74561ee19d909d",
+ "vmax": 0.3,
+ "ramp": "ylgn",
+ "reverse": false,
+ "zero_transparent": true,
+ "shape": [
+  16384,
+  16384
+ ],
+ "transform": [
+  2445.98490512564,
+  0.0,
+  -20037508.342789244,
+  0.0,
+  -2445.98490512564,
+  20037508.342789244
+ ],
+ "footprint": [
+  -180.0,
+  -59.5,
+  180.0,
+  83.6
+ ],
+ "visible_percent": 0.52
+}
