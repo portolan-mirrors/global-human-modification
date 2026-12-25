@@ -72,7 +72,7 @@ PAUSE = 15   # seconds after a recipe that opened a remote COG
 def run_python(code: str) -> list[str]:
     proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                           timeout=900, env={**os.environ, **GDAL_GENTLE})
-    if "/vsicurl/" in code:   # it read COGs, from Zenodo or by an index's hrefs
+    if "rasterio.open" in code:   # it read COGs, from Zenodo or by an index's hrefs
         time.sleep(PAUSE)
     if proc.returncode != 0:
         raise RuntimeError(proc.stderr.strip().splitlines()[-1] if proc.stderr else "failed")

@@ -18,17 +18,19 @@ Items `pollution-<year>`, `ghm:threat` = `PO`; files `HMv20240801_<year>c_PO.tif
 Mean pollution value of the window, 2015 (the hosted COG copy) and 2020 (Delhi, India):
 
 ```python
-from osgeo import gdal
 import numpy as np
+import rasterio
+from rasterio.windows import from_bounds
 
-gdal.UseExceptions()
-gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
-gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content,.tif")
-BOX = [76.9, 28.9, 77.4, 28.4]   # Delhi, India
+# GDAL must not probe Zenodo for sidecar files; both data URL forms are allowed
+ENV = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
+           CPL_VSIL_CURL_ALLOWED_EXTENSIONS="/content,.tif")
+BOX = [76.9, 28.9, 77.4, 28.4]   # Delhi, India: west, north, east, south
 
 def read(url):
-    ds = gdal.Translate("", "/vsicurl/" + url, format="MEM", projWin=BOX)
-    return ds.GetRasterBand(1).ReadAsArray()
+    with rasterio.Env(**ENV), rasterio.open(url) as src:
+        w = from_bounds(BOX[0], BOX[3], BOX[2], BOX[1], src.transform)
+        return src.read(1, window=w.round_offsets().round_lengths())
 
 a = read("https://data.source.coop/portolan-mirrors/global-human-modification/pollution/pollution-2015/data.tif")
 b = read("https://zenodo.org/api/records/16907328/files/HMv20240801_2020c_PO.tif/content")

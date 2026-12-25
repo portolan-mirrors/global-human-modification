@@ -944,14 +944,15 @@ def recipe_code(layer: Layer) -> tuple[str, str]:
     r = content.RECIPES[layer.id]
     place, box = content.PLACES[layer.id]
     by_year = {e.year: e for e in layer.epochs}
-    lines = ["from osgeo import gdal", "import numpy as np", "",
-             "gdal.UseExceptions()",
-             'gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")',
-             'gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content,.tif")',
-             f"BOX = {box}   # {place}", "",
+    lines = ["import numpy as np", "import rasterio", "from rasterio.windows import from_bounds", "",
+             "# GDAL must not probe Zenodo for sidecar files; both data URL forms are allowed",
+             'ENV = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",',
+             '           CPL_VSIL_CURL_ALLOWED_EXTENSIONS="/content,.tif")',
+             f"BOX = {box}   # {place}: west, north, east, south", "",
              "def read(url):",
-             '    ds = gdal.Translate("", "/vsicurl/" + url, format="MEM", projWin=BOX)',
-             "    return ds.GetRasterBand(1).ReadAsArray()", ""]
+             "    with rasterio.Env(**ENV), rasterio.open(url) as src:",
+             "        w = from_bounds(BOX[0], BOX[3], BOX[2], BOX[1], src.transform)",
+             "        return src.read(1, window=w.round_offsets().round_lengths())", ""]
     for name, year in zip("ab", r["epochs"]):
         lines.append(f'{name} = read("{by_year[year].data_href}")')
     lines += r["code"]
@@ -1180,20 +1181,25 @@ def root_agents(layers_: list[Layer], up: dict) -> str:
         "",
         "```python",
         '''import duckdb
-from osgeo import gdal
 import numpy as np
+import rasterio
+from rasterio.windows import from_bounds
 
-gdal.UseExceptions()
-gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
-gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content,.tif")
+ENV = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
+           CPL_VSIL_CURL_ALLOWED_EXTENSIONS="/content,.tif")
 base = "''' + PUBLIC + '''"
 hrefs = dict(duckdb.sql(f"""
     SELECT collection, assets.data.href
     FROM read_parquet(['{base}/built-up/items.parquet', '{base}/agriculture/items.parquet'])
     WHERE "ghm:epoch" = 2020""").fetchall())
-box = [4.6, 52.5, 5.1, 52.0]   # Amsterdam to Utrecht
-grids = {c: gdal.Translate("", "/vsicurl/" + u, format="MEM", projWin=box)
-         .GetRasterBand(1).ReadAsArray() for c, u in hrefs.items()}
+box = [4.6, 52.5, 5.1, 52.0]   # Amsterdam to Utrecht: west, north, east, south
+
+def read(url):
+    with rasterio.Env(**ENV), rasterio.open(url) as src:
+        w = from_bounds(box[0], box[3], box[2], box[1], src.transform)
+        return src.read(1, window=w.round_offsets().round_lengths())
+
+grids = {c: read(u) for c, u in hrefs.items()}
 bu, ag = grids["built-up"], grids["agriculture"]
 print(bu.shape == ag.shape, round(float(np.nanmean(bu)), 3), round(float(np.nanmean(ag)), 3))''',
         "```",

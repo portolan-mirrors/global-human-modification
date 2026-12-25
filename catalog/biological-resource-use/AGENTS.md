@@ -18,17 +18,19 @@ Items `biological-resource-use-<year>`, `ghm:threat` = `FR`; files `HMv20240801_
 Share of the window touched by logging at all (value above 0), 2005 and 2020 (logged forest in Sarawak, Malaysia):
 
 ```python
-from osgeo import gdal
 import numpy as np
+import rasterio
+from rasterio.windows import from_bounds
 
-gdal.UseExceptions()
-gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
-gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content,.tif")
-BOX = [113.5, 2.8, 114.0, 2.3]   # logged forest in Sarawak, Malaysia
+# GDAL must not probe Zenodo for sidecar files; both data URL forms are allowed
+ENV = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
+           CPL_VSIL_CURL_ALLOWED_EXTENSIONS="/content,.tif")
+BOX = [113.5, 2.8, 114.0, 2.3]   # logged forest in Sarawak, Malaysia: west, north, east, south
 
 def read(url):
-    ds = gdal.Translate("", "/vsicurl/" + url, format="MEM", projWin=BOX)
-    return ds.GetRasterBand(1).ReadAsArray()
+    with rasterio.Env(**ENV), rasterio.open(url) as src:
+        w = from_bounds(BOX[0], BOX[3], BOX[2], BOX[1], src.transform)
+        return src.read(1, window=w.round_offsets().round_lengths())
 
 a = read("https://zenodo.org/api/records/16907328/files/HMv20240801_2005c_FR.tif/content")
 b = read("https://zenodo.org/api/records/16907328/files/HMv20240801_2020c_FR.tif/content")

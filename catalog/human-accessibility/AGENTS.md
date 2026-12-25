@@ -18,17 +18,19 @@ Items `human-accessibility-<year>`, `ghm:threat` = `HI`; files `HMv20240801_<yea
 Median and 90th percentile of human accessibility in the window, 2022 (the countryside west of Nairobi, Kenya):
 
 ```python
-from osgeo import gdal
 import numpy as np
+import rasterio
+from rasterio.windows import from_bounds
 
-gdal.UseExceptions()
-gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
-gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content,.tif")
-BOX = [36.3, -0.9, 36.8, -1.4]   # the countryside west of Nairobi, Kenya
+# GDAL must not probe Zenodo for sidecar files; both data URL forms are allowed
+ENV = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
+           CPL_VSIL_CURL_ALLOWED_EXTENSIONS="/content,.tif")
+BOX = [36.3, -0.9, 36.8, -1.4]   # the countryside west of Nairobi, Kenya: west, north, east, south
 
 def read(url):
-    ds = gdal.Translate("", "/vsicurl/" + url, format="MEM", projWin=BOX)
-    return ds.GetRasterBand(1).ReadAsArray()
+    with rasterio.Env(**ENV), rasterio.open(url) as src:
+        w = from_bounds(BOX[0], BOX[3], BOX[2], BOX[1], src.transform)
+        return src.read(1, window=w.round_offsets().round_lengths())
 
 a = read("https://zenodo.org/api/records/14502573/files/HMv20240801_2022s_HI_300.tif/content")
 print([round(float(q), 4) for q in np.nanpercentile(a, [50, 90])])
