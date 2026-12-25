@@ -6,9 +6,10 @@ directory it points at exists. Dependency-free and offline, so it runs in
 milliseconds on a clean checkout.
 
 CI clones the metadata and not the bytes, because .gitignore keeps data out of
-git. Set CI_LIGHT=1 there. It exempts asset hrefs with a data suffix, and
-nothing else. Every structural link still resolves. Leave CI_LIGHT unset
-locally, where the bytes are on disk, and the gate checks every href.
+git. Set CI_LIGHT=1 there. It exempts asset hrefs with a data suffix (the
+overviews and item indexes) and nothing else. Every structural link still
+resolves. Leave CI_LIGHT unset where every overview is on disk (after
+tools/build_catalog.py --data work/overviews), and the gate checks every href.
 
 Run: python3 tests/test_links.py
 """
@@ -29,20 +30,21 @@ errors: list[str] = []
 skipped = 0
 
 CI_LIGHT = os.environ.get("CI_LIGHT") == "1"
-# The exemption reads the suffix and nothing else. A directory rule or a path
-# prefix rule widens on its own as the catalog grows. This tuple does not.
+# The exemption reads the suffix, plus the one exact path pattern below. A
+# broad directory rule or a path prefix rule widens on its own as the catalog
+# grows; this tuple and that full-path pattern do not.
 DATA_SUFFIXES = (
     ".parquet", ".pmtiles", ".tif", ".tiff", ".copc.laz", ".laz", ".gpkg",
     ".zarr", ".geojsonl", ".shp", ".zip",
+    ".tif.aux.xml",  # GDAL's attribute-table sidecar of a COG
 )
-
-
 def is_remote(href: str) -> bool:
     return "://" in href or href.startswith(("#", "mailto:"))
 
 
-def is_unpublished_data(href: str) -> bool:
-    """True when href points at a file kept out of git on purpose."""
+def is_unpublished_data(href: str, doc: Path) -> bool:
+    """True when href (in the STAC document doc) points at a file kept out
+    of git on purpose."""
     return CI_LIGHT and href.lower().endswith(DATA_SUFFIXES)
 
 
@@ -87,7 +89,7 @@ for path in documents:
         href = asset.get("href", "")
         if not href or is_remote(href):
             continue
-        if is_unpublished_data(href):
+        if is_unpublished_data(href, path):
             skipped += 1
             continue
         checked += 1

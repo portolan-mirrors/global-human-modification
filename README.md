@@ -1,97 +1,63 @@
-# Portolan Catalog Template
+# Global Human Modification v3: Portolan mirror
 
-A starting point for a [Portolan](https://www.portolan-sdi.org/) catalog whose
-metadata lives in git. Click **Use this template**, work through
-[SETUP.md](SETUP.md), and you have a repository whose CI validates every change
-before it publishes.
+[Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/global-human-modification/catalog.json) · [Source repository](https://github.com/portolan-mirrors/global-human-modification) · [Report a problem](https://github.com/portolan-mirrors/global-human-modification/issues) · [Hosting repository](https://source.coop/portolan-mirrors/global-human-modification)
 
-**`catalog/` is the published catalog.** Everything in it is published.
-Everything outside it never is. That boundary is the whole publish contract,
-and `tools/publish.py` has no flag or config key that widens it.
+The tooling and tracked metadata of a [Portolan](https://www.portolan-sdi.org/)
+catalog of the Global Human Modification v3 datasets by Theobald, Oakleaf,
+Moncrieff, Voigt, Kiesecker and Kennedy
+([Scientific Data 12, 489, 2025](https://doi.org/10.1038/s41597-025-04892-2)):
+the degree of human modification of every 300 m of land, from 0 to 1, as a
+1990-2020 change series every five years and a 2022 map, overall and for
+eight threat classes.
 
-## Three kinds of file
+- Catalog: <https://data.source.coop/portolan-mirrors/global-human-modification/catalog.json>
+- Upstream: Zenodo records [16907328](https://zenodo.org/records/16907328)
+  (1990-2020) and [14502573](https://zenodo.org/records/14502573) (2022), CC BY 4.0
+- Tracking issue: [portolan-data#135](https://github.com/portolan-sdi/portolan-data/issues/135)
+- Contact: nissim@radiant.earth
 
-| Kind | Where | Example |
-|---|---|---|
-| Tracked and published | inside `catalog/` | STAC JSON, `README.md`, `AGENTS.md`, thumbnails, logos |
-| Tracked, never published | outside `catalog/` | `tools/`, `tests/`, `docs/`, this README, `catalog.publish.yaml` |
-| Neither | gitignored | GeoParquet, COGs, PMTiles, credentials |
-
-The data lives in object storage next to the published metadata. The
-repository references it by URL and never stores it.
-
-## Layout
+## What is here
 
 | Path | What it is |
 |---|---|
-| `catalog/` | The published tree, synced 1:1 to object storage |
-| `catalog.publish.yaml` | Where it publishes, and under what public URL |
-| `tools/publish.py` | The sync. Dry run by default |
-| `tools/upload_data.py` | The data upload. Dry run by default |
-| `tests/` | The gates CI runs on every pull request |
-| `docs/conformance.md` | Any validator finding this catalog accepts, and why |
-| `SETUP.md` | The checklist. Delete it when you are done |
+| `catalog/` | The published tree (generated; do not hand-edit) |
+| `state/` | What the build knows about Zenodo and each COG |
+| `tools/` | The generator, the Zenodo reader, overviews, thumbnails, sync and publish |
+| `tests/` | The gates CI runs |
+| `docs/conformance.md` | Validator findings this catalog accepts (none) |
 
-## Publish
+The 72 COGs (about 228 GB) are linked in place on Zenodo, which answers
+cross-origin range requests. The bucket holds the STAC JSON, one
+stac-geoparquet item index per collection, an RGBA web overview per item,
+styles, thumbnails and documentation. The repository's [AGENTS.md](AGENTS.md)
+has the rebuild, publish and validation commands.
 
-```bash
-python3 tools/publish.py            # dry run: what would change
-python3 tools/publish.py --confirm  # upload; needs AWS credentials
-```
+## How this mirror stays current
 
-It never deletes. Removing a file from `catalog/` does not unpublish it, so
-delete the object yourself if that is what you meant.
+`.github/workflows/sync.yml` runs every Monday. It asks Zenodo for the newest
+version of each of the two concept records (two API requests) and compares
+them with `state/upstream.json`:
 
-## Upload the data
+- nothing changed: the run stops, reads nothing else and publishes nothing;
+- a new version or a metadata edit with the same files: the state and the
+  tree are rebuilt and republished; no COG is read;
+- a new or re-made COG: its header and one overview level are read by range
+  through `tools/zenodo.py` (one request at a time, at least 1.1 s apart), its
+  overview is rendered, the tree is rebuilt, gated, and published as a new
+  version (overviews first, the root catalog last), and a second job commits
+  `state/` and the tracked metadata to main;
+- a file name the catalog cannot place (a new threat code) fails the run and
+  opens an issue for a person.
 
-The data is too large for git, so it lives outside `catalog/`.
-`tools/upload_data.py` carries it to the same bucket prefix. Set `data_dir` in
-`catalog.publish.yaml` to the directory that holds it.
+Weekly suits the source: the authors issue new versions of a frozen dataset a
+few times a year (the change series has had three, the 2022 map one). The
+job writes to Source Cooperative with the org's OIDC role
+(`arn:aws:iam::939788573396:role/source-coop-portolan-mirrors`); no secrets are
+stored. `.github/workflows/publish.yml` republishes main after every merge,
+and `.github/workflows/docs-check.yml` runs every documented query against
+the publication each week.
 
-```bash
-python3 tools/upload_data.py            # dry run: what would change
-python3 tools/upload_data.py --confirm  # upload; needs AWS credentials
-```
+## Licence
 
-Both scripts share one set of rules. `upload_data.py` imports the sentinel
-guard, the content types, the change detection, and the upload pool from
-`publish.py`. It changes one thing, the directory it walks. Only the suffixes
-in its allow-list upload, so staged scratch files stay out of the bucket.
-
-## Test
-
-```bash
-python3 tests/run_all.py
-```
-
-| Gate | What it checks |
-|---|---|
-| `test_setup.py` | Template placeholders are all edited, or all untouched |
-| `test_links.py` | Every relative link and asset href resolves |
-| `test_publish.py` | Nothing outside `catalog/` can be uploaded |
-| `test_upload_data.py` | Only staged files with an allowed suffix upload |
-| `test_stac_valid.py` | Valid STAC 1.1.0 and declared extensions, via `stac-node-validator` |
-| `test_conformance.py` | Portolan conformance, via `rashid` |
-
-Both validator gates fail when their tools are absent. CI installs both.
-For local runs, install them first (Node.js 22.12.0 or newer is required):
-
-```bash
-python -m pip install 'rashid>=0.5.2,<0.6.0'
-npm install --global stac-node-validator@2.0.0
-```
-
-## What this template does not decide
-
-How a published catalog points back at the repository that maintains it. Three
-encodings are in use across real catalogs and none is standardized, so this
-template ships none of them rather than freezing one in by default. The
-tradeoffs are in
-[portolan-spec#145](https://github.com/portolan-sdi/portolan-spec/issues/145)
-and in the
-[git-backed catalogs guidance](https://github.com/portolan-sdi/portolan-spec/blob/main/specs/best-practices/git-backed-catalogs.md).
-
-## License
-
-Apache-2.0, covering the tooling in this repository. The data you catalog
-carries its own license, which belongs in `catalog/README.md`.
+The tooling is Apache-2.0 ([LICENSE](LICENSE)). The data is CC BY 4.0, by
+its authors; the catalog README explains why that is the licence.

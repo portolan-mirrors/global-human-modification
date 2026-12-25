@@ -1,0 +1,1147 @@
+"""Generate the whole catalog tree from the states.
+
+Inputs, all small and tracked in git:
+
+* ``state/upstream.json``: the two Zenodo records (tools/zenodo.py);
+* ``state/cogs/<file>.json``: per upstream COG, its layout check, grid and
+  statistics (tools/fetch_cogs.py);
+* ``state/overviews/<item>.json``: per item, its web overview's digests and
+  footprint (tools/make_overview.py);
+* each collection's ``thumbnail.png`` (tools/make_thumbnail.py) and
+  ``catalog/_assets/icon.png`` (tools/icon.py).
+
+Outputs under ``catalog/``: the root catalog, one collection per threat
+class, one item per epoch, each collection's ``items.parquet``
+(stac-geoparquet) and two styles, and every README.md and AGENTS.md. With
+``--data DIR`` (tools/make_overview.py's output directory) each item's overview
+COG is hard-linked into its item directory so tools/publish.py uploads it;
+git ignores it. Running it twice gives identical bytes.
+
+    python tools/build_catalog.py --data work/overviews
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+from urllib.parse import urljoin
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import content  # noqa: E402
+import layers  # noqa: E402
+import palettes  # noqa: E402
+
+CATALOG = ROOT / "catalog"
+STATE = ROOT / "state"
+SLUG = "global-human-modification"
+PUBLIC = f"https://data.source.coop/portolan-mirrors/{SLUG}"
+HOSTING = f"https://source.coop/portolan-mirrors/{SLUG}"
+REPO = f"https://github.com/portolan-mirrors/{SLUG}"
+BROWSER = "https://browser.portolan-sdi.org/#/external/"
+CONTACT = "nissim@radiant.earth"
+PAPER = "https://doi.org/10.1038/s41597-025-04892-2"
+PAPER_PMC = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11985953/"
+CC_BY = "https://creativecommons.org/licenses/by/4.0/"
+GEE_90M = "https://developers.google.com/earth-engine/datasets/catalog/TNC_HM_v3_90m_s"
+COMMUNITY_V3 = "https://gee-community-catalog.org/projects/ghm-v3/"
+COMMUNITY_V15 = "https://samapriya.github.io/awesome-gee-community-datasets/projects/ghm/"
+EE_APP = "https://hm-30x30.projects.earthengine.app/view/hm-v3"
+FORECAST = "https://zenodo.org/records/23010502"
+PORTOLAN_SCHEMA = "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+EXT = {
+    "file": "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "proj": "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "raster": "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+    "render": "https://stac-extensions.github.io/render/v2.0.0/schema.json",
+    "sci": "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+    "item_assets": "https://stac-extensions.github.io/item-assets/v1.0.0/schema.json",
+    "contacts": "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
+}
+COG = "image/tiff; application=geotiff; profile=cloud-optimized"
+STYLE = "application/vnd.mapbox.style+json"
+PARQUET = "application/vnd.apache.parquet"
+BASEMAP = {
+    "type": "raster", "tileSize": 256,
+    "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+    "tiles": ["https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/"
+              "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"],
+}
+OVERVIEW_MAXZOOM = 6   # the overview COGs are on the zoom 6 grid
+SERIES_TITLE = {"change": "1990-2020 change series", "static": "2022 map"}
+CITATION = ("Theobald, D.M., Oakleaf, J.R., Moncrieff, G., Voigt, M., Kiesecker, J. and "
+            "Kennedy, C.M. (2025). Global extent and change in human modification of "
+            "terrestrial ecosystems from 1990 to 2022. Scientific Data 12, 489. "
+            "https://doi.org/10.1038/s41597-025-04892-2")
+ATTRIBUTION = ("Theobald, Oakleaf, Moncrieff, Voigt, Kiesecker and Kennedy (2025), Global "
+               "Human Modification v3, CC BY 4.0")
+
+
+# ---------------------------------------------------------------- helpers
+
+def md5_multihash(md5_hex: str) -> str:
+    return "d50110" + md5_hex
+
+
+def sha256_multihash(sha_hex: str) -> str:
+    return "1220" + sha_hex
+
+
+def file_meta(path: Path) -> dict:
+    data = path.read_bytes()
+    return {"file:size": len(data),
+            "file:checksum": sha256_multihash(hashlib.sha256(data).hexdigest())}
+
+
+def write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text.rstrip() + "\n")
+
+
+def dump(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+
+
+def browser(rel_json: str) -> str:
+    return BROWSER + f"{PUBLIC}/{rel_json}".removeprefix("https://")
+
+
+def nav_links(rel_json: str) -> list[dict]:
+    return [
+        {"rel": "alternate", "href": browser(rel_json), "type": "text/html",
+         "title": "Open in the data browser"},
+        {"rel": "vcs", "href": REPO, "type": "text/html", "title": "Source repository"},
+        {"rel": "issues", "href": f"{REPO}/issues", "type": "text/html",
+         "title": "Report a problem"},
+        {"rel": "about", "href": HOSTING, "type": "text/html",
+         "title": "Hosting repository on Source Cooperative"},
+    ]
+
+
+def nav_line(rel_json: str) -> str:
+    return (f"[Open in data browser]({browser(rel_json)}) · [Source repository]({REPO}) · "
+            f"[Report a problem]({REPO}/issues) · [Hosting repository]({HOSTING})")
+
+
+def doc_links(readme: str, agents: str) -> list[dict]:
+    return [
+        {"rel": "describedby", "href": "./README.md", "type": "text/markdown", "title": readme},
+        {"rel": "agents", "href": "./AGENTS.md", "type": "text/markdown", "title": agents},
+    ]
+
+
+def record_page(rec: dict) -> str:
+    return f"https://zenodo.org/records/{rec['record']}"
+
+
+def license_links(up: dict) -> list[dict]:
+    return [
+        {"rel": "license", "href": CC_BY, "type": "text/html",
+         "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"},
+        *[{"rel": "license", "href": record_page(rec), "type": "text/html",
+           "title": f"Zenodo record {rec['record']} ({SERIES_TITLE[s]}): licence cc-by-4.0"}
+          for s, rec in up.items()],
+    ]
+
+
+def via_links(up: dict, series: list[str] | None = None) -> list[dict]:
+    return [{"rel": "via", "href": record_page(rec), "type": "text/html",
+             "title": f"Zenodo record {rec['record']}: {rec['title']}"}
+            for s, rec in up.items() if series is None or s in series]
+
+
+def iso_day(ts: str) -> str:
+    return ts[:10]
+
+
+def utc(ts: str) -> str:
+    """Zenodo's '2025-08-19T23:21:04.803707+00:00' as RFC 3339 UTC seconds."""
+    return ts[:19] + "Z"
+
+
+def claim_sql(sql: str) -> str:
+    """A claim check for the line above: a query whose rows would disprove it.
+    tests/test_doc_queries.py runs it. Only SQL goes inside the comment."""
+    return f"<!--\n{sql}\n-->"
+
+
+def pct(x: float) -> str:
+    return f"{x:.1f} %" if x >= 0.1 or x == 0 else f"{x:.2f} %"
+
+
+def num(x: float | None) -> str:
+    if x is None:
+        return "-"
+    return f"{x:.4f}" if x >= 0.0001 or x == 0 else f"{x:.6f}"
+
+
+# ---------------------------------------------------------------- model
+
+class Epoch:
+    """One upstream COG: one item."""
+
+    def __init__(self, cog: dict, overview: dict | None, up: dict):
+        self.cog = cog
+        self.meta = layers.parse(cog["key"])
+        self.ov = overview
+        self.rec = up[self.meta["series"]]
+        self.year = self.meta["year"]
+        self.series = self.meta["series"]
+        self.coll = self.meta["collection"]
+        self.id = self.meta["item"]
+        self.dir = f"{self.coll}/{self.id}"
+        self.start = f"{self.year}-01-01T00:00:00Z"
+        self.end = f"{self.year}-12-31T23:59:59Z"
+        self.url = f"https://zenodo.org/api/records/{cog['record']}/files/{cog['key']}/content"
+        self.title = (f"{self.meta['title']}, {self.year}"
+                      + (" (2022 map)" if self.series == "static" else " (change series)"))
+
+    @property
+    def bbox(self) -> list[float]:
+        if self.ov:
+            return self.ov["footprint"]
+        a, _, c, _, e, f = self.cog["grid"]["transform"]
+        rows, cols = self.cog["grid"]["shape"]
+        return [max(-180.0, c), max(-90.0, f + e * rows), min(180.0, c + a * cols), min(90.0, f)]
+
+
+class Layer:
+    """One threat class: one collection."""
+
+    def __init__(self, cid: str, epochs: list[Epoch]):
+        self.id = cid
+        self.epochs = sorted(epochs, key=lambda e: e.year)
+        self.code = self.epochs[0].meta["code"]
+        self.title = self.epochs[0].meta["title"]
+        self.gloss = self.epochs[0].meta["gloss"]
+        self.vmax = (self.epochs[-1].ov or {}).get("vmax") or 1.0
+        self.facts = content.THREATS[cid]
+
+    @property
+    def newest(self) -> Epoch:
+        return self.epochs[-1]
+
+    @property
+    def oldest(self) -> Epoch:
+        return self.epochs[0]
+
+    @property
+    def change(self) -> list[Epoch]:
+        return [e for e in self.epochs if e.series == "change"]
+
+    @property
+    def bbox(self) -> list[float]:
+        bb = [e.bbox for e in self.epochs]
+        return [min(b[0] for b in bb), min(b[1] for b in bb),
+                max(b[2] for b in bb), max(b[3] for b in bb)]
+
+
+def load(up: dict) -> list[Layer]:
+    ov = {p.stem: json.loads(p.read_text()) for p in sorted((STATE / "overviews").glob("*.json"))}
+    epochs = []
+    for p in sorted((STATE / "cogs").glob("*.json")):
+        cog = json.loads(p.read_text())
+        series = layers.parse(cog["key"])["series"]
+        files = {f["key"]: f for f in up[series]["files"]}
+        f = files.get(cog["key"])
+        if not f or f["md5"] != cog["md5"] or up[series]["record"] != cog["record"]:
+            raise SystemExit(f"state/cogs/{p.name} does not match state/upstream.json: run "
+                             "tools/fetch_cogs.py")
+        item = layers.parse(cog["key"])["item"]
+        o = ov.get(item)
+        if o and o["source_md5"] != cog["md5"]:
+            raise SystemExit(f"state/overviews/{item}.json is stale: run tools/make_overview.py")
+        epochs.append(Epoch(cog, o, up))
+    expected = {f["key"] for rec in up.values() for f in rec["files"] if f["key"].endswith(".tif")}
+    have = {e.cog["key"] for e in epochs}
+    if expected != have:
+        raise SystemExit(f"COGs without a state: {sorted(expected - have)}; run tools/fetch_cogs.py")
+    by: dict[str, list[Epoch]] = {}
+    for e in epochs:
+        by.setdefault(e.coll, []).append(e)
+    order = [v[0] for v in layers.LAYERS.values()]
+    return [Layer(c, by[c]) for c in order if c in by]
+
+
+# ---------------------------------------------------------------- items
+
+def render_for(layer: Layer) -> dict:
+    return {
+        "title": f"{short_title(layer)}, 0 to {layer.vmax:g} ({palettes.ramp_name(layer.id)})",
+        "assets": ["data"],
+        "colormap_name": palettes.ramp_name(layer.id),
+        "rescale": [[0, layer.vmax]],
+        "resampling": "bilinear",
+    }
+
+
+def stats_block(e: Epoch) -> dict:
+    s = e.cog["stats"]
+    return {"minimum": s["minimum"], "maximum": s["maximum"], "mean": s["mean"],
+            "stddev": s["stddev"], "valid_percent": s["valid_percent"]}
+
+
+def rgba_bands() -> list[dict]:
+    return [{"name": "red", "data_type": "uint8"}, {"name": "green", "data_type": "uint8"},
+            {"name": "blue", "data_type": "uint8"},
+            {"name": "alpha", "data_type": "uint8",
+             "description": "255 where the source value is a number, 0 where it is NaN"}]
+
+
+def overview_asset(e: Epoch, layer: Layer, href: str, roles: list[str]) -> dict:
+    ov = e.ov
+    a, b, c, d, ee, f = ov["transform"]
+    rows, cols = ov["shape"]
+    return {
+        "href": href,
+        "type": COG,
+        "roles": roles,
+        "title": f"{e.meta['title']}, {e.year}, web overview (about 2.4 km)",
+        "description": (
+            f"8-bit RGBA picture of the {e.year} layer in Web Mercator on the zoom 6 grid, "
+            f"coloured 0 to {layer.vmax:g} in {palettes.describe(layer.id)}, as the item's "
+            "render draws the data (alpha 0 where the source is NaN). Rendered by tools/make_overview.py from the "
+            "upstream COG's internal overview at 1/8 resolution. Its pixels are colours, not "
+            "index values: use the data asset for analysis."),
+        "file:size": ov["size"],
+        "file:checksum": sha256_multihash(ov["sha256"]),
+        "start_datetime": e.start,
+        "end_datetime": e.end,
+        "proj:code": "EPSG:3857",
+        "proj:shape": [rows, cols],
+        "proj:transform": [a, b, c, d, ee, f],
+        "proj:bbox": [round(c, 3), round(f + ee * rows, 3), round(c + a * cols, 3), round(f, 3)],
+        "data_type": "uint8",
+        "bands": rgba_bands(),
+    }
+
+
+def item_for(e: Epoch, layer: Layer) -> dict:
+    g = e.cog["grid"]
+    w, s, east, n = e.bbox
+    series_note = (
+        "Part of the 1990-2020 change series: the record calls it \"consistent for the change "
+        "datasets for 1990-2020\"." if e.series == "change" else
+        "The 2022 map: the record calls it \"static\" data, not to be used to \"calculate "
+        "change with 1990-2020 datasets\".")
+    assets = {
+        "data": {
+            "href": e.url,
+            "type": COG,
+            # "visual" too: portolan-browser draws an item's best-scored COG,
+            # and the item page must draw the 300 m values (with the render
+            # below), not the 2.4 km overview.
+            "roles": ["data", "visual"],
+            "title": f"{e.meta['title']}, {e.year}, 300 m (COG on Zenodo)",
+            "description": (
+                f"`{e.cog['key']}` in Zenodo record {e.cog['record']}, linked in place: "
+                "one float32 band, the degree of human modification from 0.0 (none) to 1.0 "
+                "(full), NaN outside mapped land (no nodata tag; NaN marks it). "
+                f"{g['shape'][1]:,} x {g['shape'][0]:,} pixels of {g['transform'][0]:.10f} "
+                f"degrees (300 m at the equator), EPSG:4326, DEFLATE, {g['block'][0]} px tiles, "
+                f"{len(g['overviews'])} internal overviews; GDAL's COG check passes. "
+                "Statistics are over the internal overview at 1/8 resolution. Zenodo "
+                "throttles heavy readers: see the agent guide before scripting reads."),
+            "file:size": e.cog["size"],
+            "file:checksum": md5_multihash(e.cog["md5"]),
+            # No "nodata": the files declare none, NaN marks it, and rustac
+            # (which writes items.parquet) rejects the raster extension's "nan".
+            "data_type": g["data_type"],
+            "raster:spatial_resolution": 300,
+            "raster:sampling": "area",
+            "bands": [{"name": f"hm_{e.meta['code'].lower()}",
+                       "description": f"Human modification, {e.meta['gloss']} (0.0 to 1.0)",
+                       "data_type": g["data_type"],
+                       "statistics": stats_block(e)}],
+        },
+    }
+    if e.ov:
+        assets["overview"] = overview_asset(e, layer, "./overview.tif", ["overview"])
+    props = {
+        "title": e.title,
+        "description": (f"Human modification of terrestrial ecosystems by {e.meta['gloss']}, "
+                        f"nominal year {e.year}, 300 m. {series_note}"),
+        "datetime": None,
+        "start_datetime": e.start,
+        "end_datetime": e.end,
+        "proj:code": f"EPSG:{g['epsg']}",
+        "proj:shape": g["shape"],
+        "proj:transform": g["transform"],
+        "gsd": 300,
+        "ghm:epoch": e.year,
+        "ghm:series": e.series,
+        "ghm:threat": e.meta["code"],
+        "ghm:zenodo_record": e.cog["record"],
+        "renders": {"default": render_for(layer)},
+        "sci:doi": e.rec["doi"],
+        "sci:citation": CITATION,
+        "updated": utc(e.rec["updated"]),
+    }
+    return {
+        "type": "Feature",
+        "stac_version": "1.1.0",
+        "stac_extensions": [PORTOLAN_SCHEMA, EXT["proj"], EXT["file"], EXT["raster"],
+                            EXT["render"], EXT["sci"]],
+        "id": e.id,
+        "collection": layer.id,
+        "bbox": [w, s, east, n],
+        "geometry": {"type": "Polygon", "coordinates": [[
+            [w, s], [east, s], [east, n], [w, n], [w, s]]]},
+        "properties": props,
+        "links": [
+            {"rel": "root", "href": "../../catalog.json", "type": "application/json",
+             "title": "Global Human Modification v3"},
+            {"rel": "parent", "href": "../collection.json", "type": "application/json",
+             "title": collection_title(layer)},
+            {"rel": "collection", "href": "../collection.json", "type": "application/json",
+             "title": collection_title(layer)},
+            {"rel": "license", "href": CC_BY, "type": "text/html",
+             "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"},
+            {"rel": "via", "href": record_page(e.rec), "type": "text/html",
+             "title": f"Zenodo record {e.rec['record']}: {e.rec['title']}"},
+            {"rel": "cite-as", "href": f"https://doi.org/{e.rec['doi']}", "type": "text/html",
+             "title": f"Dataset DOI {e.rec['doi']}"},
+            {"rel": "alternate", "href": browser(f"{e.dir}/{e.id}.json"), "type": "text/html",
+             "title": "Open in the data browser"},
+        ],
+        "assets": assets,
+    }
+
+
+# ---------------------------------------------------------------- collection
+
+def collection_title(layer: Layer) -> str:
+    if layer.id == "overall":
+        return "Human modification, all threats combined (300 m, 1990-2022)"
+    return f"Human modification by {layer.title.lower()} (300 m, 1990-2022)"
+
+
+def short_title(layer: Layer) -> str:
+    return "All threats combined" if layer.id == "overall" else layer.title
+
+
+def style_for(layer: Layer, e: Epoch) -> dict:
+    ov_url = f"cog://{PUBLIC}/{e.dir}/overview.tif"
+    data_url = f"cog://{e.url}{palettes.cog_hash(layer.id, layer.vmax)}"
+    attribution = ATTRIBUTION
+    return {
+        "version": 8,
+        "name": f"{short_title(layer)}, {e.year}",
+        "metadata": {"portolan:description": (
+            f"{short_title(layer)} in {e.year} over Esri World Light Gray, 0 to "
+            f"{layer.vmax:g} in {palettes.describe(layer.id)}; values above {layer.vmax:g} "
+            f"take the top colour. Zooms 0 to {OVERVIEW_MAXZOOM} draw the 2.4 km overview COG "
+            f"on Source Cooperative; from zoom {OVERVIEW_MAXZOOM + 1} the 300 m COG on Zenodo, "
+            "coloured in the client by maplibre-cog-protocol with its closest scheme ("
+            f"`{palettes.cog_hash(layer.id, layer.vmax)}`). NaN (sea, unmapped land) is "
+            "transparent. Needs maplibre-cog-protocol for cog:// sources.")},
+        "sources": {
+            "basemap": BASEMAP,
+            "overview": {"type": "raster", "tileSize": 256, "url": ov_url,
+                         "maxzoom": OVERVIEW_MAXZOOM, "attribution": attribution},
+            "full": {"type": "raster", "tileSize": 256, "url": data_url,
+                     "attribution": attribution},
+        },
+        "layers": [
+            {"id": "basemap", "type": "raster", "source": "basemap"},
+            {"id": "overview", "type": "raster", "source": "overview",
+             "maxzoom": OVERVIEW_MAXZOOM + 1,
+             "paint": {"raster-resampling": "linear", "raster-opacity": 0.9}},
+            {"id": "full", "type": "raster", "source": "full", "minzoom": OVERVIEW_MAXZOOM + 1,
+             "paint": {"raster-resampling": "nearest", "raster-opacity": 0.9}},
+        ],
+    }
+
+
+def collection_for(layer: Layer, up: dict) -> dict:
+    newest, oldest = layer.newest, layer.oldest
+    cdir = CATALOG / layer.id
+    if layer.id == "overall":
+        lead = ("The overall human modification index of Theobald et al. (2025): the "
+                "cumulative degree to which 16 threats from the IUCN threat classification "
+                "modify terrestrial ecosystems")
+    else:
+        lead = (f"The {layer.title.lower()} threat class (IUCN class {layer.facts['iucn']}) of "
+                "Theobald et al. (2025)'s human modification index")
+    desc = (
+        f"{lead}, at 300 m for every land pixel except Antarctica, from 0.0 (unmodified) to "
+        f"1.0 (fully modified). One item per epoch: {len(layer.change)} epochs of the "
+        f"1990-2020 change series and the 2022 map, which the authors say not to compare with "
+        f"the series. The GeoTIFFs stay on [Zenodo]({record_page(up['change'])}); this mirror "
+        "adds the item JSON, an item index, web overviews and documentation. Read the "
+        "[agent guide](AGENTS.md) before scripting reads: Zenodo throttles heavy readers.")
+    assets = {
+        "items": {"href": "./items.parquet", "type": PARQUET, "roles": ["collection-mirror"],
+                  "title": "Item index (stac-geoparquet)",
+                  "description": "Every item of this collection, one row per epoch."},
+    }
+    if newest.ov:
+        ov = overview_asset(newest, layer, f"./{newest.id}/overview.tif", ["overview", "visual"])
+        ov["title"] = f"{short_title(layer)}, {newest.year} (newest epoch), web overview"
+        assets["overview"] = ov
+    styles = [(f"style-{newest.year}", newest, ["style", "default"]),
+              (f"style-{oldest.year}", oldest, ["style"])]
+    for key, e, roles in styles:
+        p = cdir / "styles" / f"{e.year}.json"
+        assets[key] = {
+            "href": f"./styles/{e.year}.json", "type": STYLE, "roles": roles,
+            "title": f"{short_title(layer)}, {e.year}"
+                     + (" (2022 map)" if e.series == "static" else " (change series start)"),
+            "description": style_for(layer, e)["metadata"]["portolan:description"],
+            **(file_meta(p) if p.exists() else {}),
+        }
+    thumb = cdir / "thumbnail.png"
+    if thumb.exists():
+        assets["thumbnail"] = {
+            "href": "./thumbnail.png", "type": "image/png", "roles": ["thumbnail"],
+            "title": "Thumbnail",
+            "description": (f"The {newest.year} web overview of the land between 60 S and 84 N "
+                            "over Esri World Light Gray, rendered by tools/make_thumbnail.py."),
+            **file_meta(thumb),
+        }
+    if layer.id == "overall":
+        for s, rec in up.items():
+            z = next((f for f in rec["files"] if f["key"].endswith(".zip")), None)
+            if z:
+                assets[f"summary-stats-{s}"] = {
+                    "href": f"https://zenodo.org/api/records/{rec['record']}/files/{z['key']}/content",
+                    "type": "application/zip", "roles": ["metadata"],
+                    "title": f"Authors' summary statistics, {SERIES_TITLE[s]} ({z['key']}, on Zenodo)",
+                    "description": ("The summary tables the authors publish in the same Zenodo "
+                                    "record, linked in place."),
+                    "file:size": z["size"], "file:checksum": md5_multihash(z["md5"]),
+                }
+    rel = f"{layer.id}/collection.json"
+    return {
+        "type": "Collection",
+        "stac_version": "1.1.0",
+        "stac_extensions": [PORTOLAN_SCHEMA, EXT["item_assets"], EXT["file"], EXT["proj"],
+                            EXT["raster"], EXT["render"], EXT["sci"], EXT["contacts"]],
+        "id": layer.id,
+        "title": collection_title(layer),
+        "description": desc,
+        "keywords": ["human modification", "human pressure", "human footprint", "gHM",
+                     "IUCN threats", "biodiversity", "30x30", "land use", "300 m", "global",
+                     "time series"] + ([] if layer.id == "overall" else [layer.title.lower()]),
+        "license": "CC-BY-4.0",
+        "providers": [
+            {"name": "David M. Theobald (Conservation Planning Technologies) and The Nature "
+                     "Conservancy",
+             "roles": ["producer", "licensor"],
+             "url": PAPER,
+             "description": ("Theobald, Oakleaf, Moncrieff, Voigt, Kiesecker and Kennedy made "
+                             "the datasets in Google Earth Engine and publish them on Zenodo "
+                             "under CC BY 4.0.")},
+            {"name": "Portolan Mirrors", "roles": ["host"], "url": HOSTING, "email": CONTACT,
+             "description": ("Maintains this mirror's STAC items, item index, overviews and "
+                             "documentation. The GeoTIFFs stay on Zenodo.")},
+        ],
+        "contacts": [{"name": "Portolan Mirrors", "organization": "Portolan Mirrors",
+                      "roles": ["maintainer"], "emails": [{"value": CONTACT}]}],
+        "extent": {"spatial": {"bbox": [layer.bbox]},
+                   "temporal": {"interval": [[oldest.start, newest.end]]}},
+        "updated": max(utc(e.rec["updated"]) for e in layer.epochs),
+        "sci:citation": CITATION,
+        "sci:doi": PAPER.removeprefix("https://doi.org/"),
+        "summaries": {
+            "ghm:epoch": [e.year for e in layer.epochs],
+            "ghm:series": sorted({e.series for e in layer.epochs}),
+            "ghm:threat": [layer.code],
+            "gsd": [300],
+            "proj:code": ["EPSG:4326"],
+        },
+        "renders": {"default": render_for(layer)},
+        "item_assets": {
+            "data": {"type": COG, "roles": ["data", "visual"],
+                     "title": "Human modification, 300 m (COG on Zenodo)",
+                     "data_type": "float32", "raster:spatial_resolution": 300},
+            "overview": {"type": COG, "roles": ["overview"],
+                         "title": "Web overview (about 2.4 km, RGBA)"},
+        },
+        "links": [
+            {"rel": "root", "href": "../catalog.json", "type": "application/json",
+             "title": "Global Human Modification v3"},
+            {"rel": "parent", "href": "../catalog.json", "type": "application/json",
+             "title": "Global Human Modification v3"},
+            *doc_links("Collection README", "Collection agent guide"),
+            *license_links(up),
+            *via_links(up),
+            {"rel": "cite-as", "href": PAPER, "type": "text/html",
+             "title": "Theobald et al. (2025), Scientific Data 12, 489"},
+            {"rel": "related", "href": GEE_90M, "type": "text/html",
+             "title": "Earth Engine catalog: TNC Global Human Modification v3 (2022, 90 m, not "
+                      "in this mirror)"},
+            {"rel": "related", "href": EE_APP, "type": "text/html",
+             "title": "The authors' Earth Engine viewer for Human Modification v3"},
+            *[{"rel": "item", "href": f"./{e.id}/{e.id}.json", "type": "application/geo+json",
+               "title": e.title} for e in layer.epochs],
+            *nav_links(rel),
+        ],
+        "assets": assets,
+    }
+
+
+# ---------------------------------------------------------------- root
+
+def root_catalog(layers_: list[Layer], up: dict) -> dict:
+    icon = CATALOG / "_assets" / "icon.png"
+    return {
+        "type": "Catalog",
+        "stac_version": "1.1.0",
+        "stac_extensions": [PORTOLAN_SCHEMA],
+        "id": SLUG,
+        "title": "Global Human Modification v3",
+        "description": (
+            "A Portolan mirror of Theobald et al.'s Global Human Modification v3: how much "
+            "industrial human activity modifies every 300 m of land, from 0 to 1, as a "
+            "1990-2020 change series every five years and a 2022 map, overall and for each of "
+            f"eight threat classes ({len(layers_)} collections). The COGs are linked in place on "
+            "[Zenodo](https://zenodo.org/records/16907328), CC BY 4.0. Read the "
+            "[agent guide](AGENTS.md) before you script reads."),
+        "updated": max(utc(r["updated"]) for r in up.values()),
+        "ghm:zenodo_records": {s: r["record"] for s, r in up.items()},
+        "links": [
+            {"rel": "root", "href": "./catalog.json", "type": "application/json",
+             "title": "Global Human Modification v3"},
+            {"rel": "self", "href": f"{PUBLIC}/catalog.json", "type": "application/json"},
+            *doc_links("Catalog README", "Catalog agent guide"),
+            *license_links(up),
+            *via_links(up),
+            {"rel": "cite-as", "href": PAPER, "type": "text/html",
+             "title": "Theobald et al. (2025), Scientific Data 12, 489"},
+            *[{"rel": "child", "href": f"./{l.id}/collection.json", "type": "application/json",
+               "title": collection_title(l)} for l in layers_],
+            *nav_links("catalog.json"),
+            *([{"rel": "icon", "href": "./_assets/icon.png", "type": "image/png",
+                "title": "Catalog icon (the viridis ramp of the overall index; not a publisher logo)"}]
+              if icon.exists() else []),
+        ],
+    }
+
+
+# ---------------------------------------------------------------- docs
+
+def items_url(layer: Layer) -> str:
+    return f"{PUBLIC}/{layer.id}/items.parquet"
+
+
+def epoch_table(layer: Layer) -> str:
+    t5 = content.table5(layer.id)
+    rows = ["| Epoch | Series | Mean (paper, 300 m) | Mean (overview) | Modified land | "
+            "Maximum (overview) |",
+            "|---:|---|---:|---:|---:|---:|"]
+    for e in layer.epochs:
+        s = e.cog["stats"]
+        rows.append(f"| {e.year} | {SERIES_TITLE[e.series]} | {num(t5.get(e.year))} | "
+                    f"{num(s['mean'])} | {pct(s['positive_percent'])} | {s['maximum']:.3f} |")
+    return "\n".join(rows)
+
+
+def class_table(layer: Layer) -> str:
+    names = ["very low (below 0.01)", "low (0.01 to 0.1)", "moderate (0.1 to 0.4)",
+             "high (0.4 to 0.7)", "very high (above 0.7)"]
+    head = "| Epoch | " + " | ".join(n.split(" (")[0] for n in names) + " |"
+    rows = [head, "|---:|" + "---:|" * len(names)]
+    for e in layer.epochs:
+        c = e.cog["stats"]["classes"]
+        total = sum(c)
+        rows.append(f"| {e.year} | " + " | ".join(pct(100 * v / total) for v in c) + " |")
+    return "\n".join(rows)
+
+
+def threat_table(layer: Layer) -> str:
+    rows = ["| Threat (IUCN number) | Data sources the paper lists |", "|---|---|"]
+    rows += [f"| {t} | {src} |" for t, src in layer.facts["threats"]]
+    return "\n".join(rows)
+
+
+def quickstart_sql(layer: Layer) -> str:
+    return (f"SELECT id, \"ghm:epoch\" AS epoch, \"ghm:series\" AS series,\n"
+            f"       assets.data.href AS cog\n"
+            f"FROM read_parquet('{items_url(layer)}')\n"
+            f"ORDER BY epoch;")
+
+
+def quickstart_py(layer: Layer) -> str:
+    e = layer.newest
+    place, box = content.PLACES[layer.id]
+    return f'''from osgeo import gdal
+import numpy as np
+
+gdal.UseExceptions()
+# Zenodo's content URLs end in /content: tell GDAL not to probe for sidecars.
+gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
+gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content")
+
+url = "{e.url}"
+# A 0.5 x 0.5 degree window ({place}), at 300 m, read by range.
+ds = gdal.Translate("", "/vsicurl/" + url, format="MEM", projWin={box})
+h = ds.GetRasterBand(1).ReadAsArray()
+print(h.shape, round(float(np.nanmean(h)), 3))'''
+
+
+def collection_readme(layer: Layer, up: dict) -> str:
+    n = len(layer.epochs)
+    newest = layer.newest
+    rel = f"{layer.id}/collection.json"
+    what = ("all threats combined" if layer.id == "overall" else
+            f"the {layer.title.lower()} threat class alone (IUCN class {layer.facts['iucn']})")
+    parts = [
+        f"# {collection_title(layer)}",
+        "",
+        nav_line(rel),
+        "",
+        f"How much {what} modifies each 300 m of the world's land, from 0.0 (no modification) "
+        "to 1.0 (fully modified), in the third version of the human modification index by "
+        f"David Theobald and colleagues at The Nature Conservancy ([Theobald et al. 2025]"
+        f"({PAPER})). The value of a threat is \"the product of the spatial extent (or "
+        "\"footprint\") and the intensity of the land use\" (Methods, Eq. 1).",
+        "",
+        f"This collection holds {n} items, one per nominal year: the change series "
+        f"{layer.change[0].year}-{layer.change[-1].year} every five years (Zenodo record "
+        f"[{up['change']['record']}]({record_page(up['change'])})) and the 2022 map (record "
+        f"[{up['static']['record']}]({record_page(up['static'])})). Each item links the authors' "
+        "300 m cloud-optimized GeoTIFF where it is, on Zenodo, and carries a web overview "
+        "hosted with this catalog.",
+        claim_sql(f"SELECT count(*) FROM read_parquet('{items_url(layer)}') HAVING count(*) <> {n}"),
+        "",
+    ]
+    if layer.facts["threats"]:
+        parts += ["## What the class maps", "",
+                  "Tables 1 and 2 of the paper list the threats in this class and the inputs "
+                  "for each (abridged):", "", threat_table(layer), ""]
+    parts += [
+        "## Values by epoch",
+        "",
+        "\"Mean (paper)\" is Table 5 of the paper (global means at 300 m; a dash where the "
+        "paper says the data were not available). The other columns were measured by "
+        "`tools/fetch_cogs.py` over each COG's internal overview at 1/8 resolution (about "
+        "2.4 km), so they approximate the 300 m values. \"Modified land\" is the share of "
+        "land pixels above 0.",
+        "",
+        epoch_table(layer),
+        "",
+    ]
+    if layer.id == "overall":
+        parts += [
+            "The paper groups the index into classes: \"very low (H < 0.01), low (H = "
+            "0.01-0.1), ... moderate (H = 0.1-0.4), ... high, and ... very high modification "
+            "(H > 0.7)\". Share of land pixels in each class, from the same overview level:",
+            "",
+            class_table(layer),
+            "",
+            "For 2022 the paper reports 43 %, 27 %, 20 %, 8 % and 2 %.",
+            "",
+        ]
+    parts += [
+        "## Quickstart",
+        "",
+        "The item index lists every epoch and its COG (DuckDB):",
+        "",
+        "```sql",
+        quickstart_sql(layer),
+        "```",
+        "",
+        f"Read the {newest.year} values for {content.PLACES[layer.id][0]} at 300 m with "
+        "GDAL's Python bindings (prints the window's shape and mean):",
+        "",
+        "```python",
+        quickstart_py(layer),
+        "```",
+        "",
+        "## Limitations",
+        "",
+        "- The 2022 map is not part of the change series. The Zenodo record calls it "
+        "\"static\" data and says not to \"calculate change with 1990-2020 datasets\"; it uses "
+        "newer inputs. Compare 2022 only with 2022.",
+        "- Antarctica is not mapped (NaN), and the 90 m version of the 2022 map exists only as "
+        f"[Earth Engine assets]({GEE_90M}), which this mirror does not include.",
+        "- Zenodo serves the COGs at well under 1 MB/s to one reader and rate-limits requests; "
+        "a whole-world read at 300 m is slow. The overview in this catalog is for looking, "
+        "not for analysis.",
+    ]
+    parts += layer_limits(layer)
+    parts += [
+        "",
+        "## Licence and citation",
+        "",
+        f"CC BY 4.0. Cite: {CITATION}. Details, and why the licence is CC BY 4.0, in the "
+        "[catalog README](../README.md).",
+        "",
+        "See the [agent guide](AGENTS.md) for the layout, CRS, NaN handling and recipes.",
+    ]
+    return "\n".join(parts)
+
+
+def layer_limits(layer: Layer) -> list[str]:
+    zero = [e.year for e in layer.epochs if e.cog["stats"]["maximum"] == 0]
+    out = []
+    if zero:
+        out.append(f"- Every pixel is 0 in {', '.join(map(str, zero))} (measured): the paper's "
+                   "Table 5 prints a dash for these years, \"data were not available for those "
+                   "time periods\". Do not read 0 there as \"no logging\".")
+    t5 = content.table5(layer.id)
+    if layer.id == "energy-mining":
+        out.append("- In the change series the global mean is below 0.0001 until 2015 (Table "
+                   f"5: {num(t5[1990])} in 1990, {num(t5[2020])} in 2020) against "
+                   f"{num(t5[2022])} in 2022: most of this class's inputs exist only for the "
+                   "current year (the paper's Table 1 marks no time series for them).")
+    if layer.id == "human-accessibility":
+        out.append("- The records name this class HI and the paper HA (\"HA and HI are "
+                   "interchangeable\"). Its values are small everywhere: the overview maximum "
+                   f"is {max(e.cog['stats']['maximum'] for e in layer.epochs):.3f}.")
+    if layer.vmax < 1:
+        out.append(f"- The colour ramp stops at {layer.vmax:g}, not 1, so that small values "
+                   "show; values above it take the top colour.")
+    return out
+
+
+def mean_gap(layer: Layer) -> str:
+    """How far the overview means are from the paper's, as prose."""
+    t5 = content.table5(layer.id)
+    gaps = [(e.cog["stats"]["mean"] - t5[e.year]) / t5[e.year] for e in layer.epochs
+            if t5.get(e.year) and t5[e.year] >= 0.0001]
+    if not gaps:
+        return " (Table 5 is below 0.0001 or blank for every epoch here)"
+    lo, hi = min(gaps), max(gaps)
+    return f" by {100 * lo:+.0f} % to {100 * hi:+.0f} % for this collection's epochs"
+
+
+def collection_agents(layer: Layer) -> str:
+    first_change = layer.change[0]
+    last_change = layer.change[-1]
+    url_old, url_new = first_change.url, last_change.url
+    place, box = content.PLACES[layer.id]
+    lines = [
+        f"# Agent guide: {collection_title(layer)}",
+        "",
+        "Shared facts (CRS, NaN, Zenodo limits, the change-series rule) are in the "
+        "[catalog agent guide](../AGENTS.md). This page covers this collection.",
+        "",
+        "## Layout",
+        "",
+        f"- One item per epoch, id `{layer.id}-<year>`; `ghm:epoch` is the year, "
+        f"`ghm:series` is `change` ({first_change.year}-{last_change.year}) or `static` "
+        f"(2022), `ghm:threat` is the records' code `{layer.code}`.",
+        f"- Asset `data`: the authors' file `HMv20240801_<year>c_{layer.code}.tif` (change "
+        f"series) or `HMv20240801_2022s_{layer.code}_300.tif` (2022 map) on Zenodo. Asset "
+        "`overview`: an RGBA picture, not values.",
+        f"- The item index `{items_url(layer)}` has one row per item; `assets.data.href` is "
+        "the COG.",
+        "",
+        "## Recipes",
+        "",
+        f"Change in {place} between {first_change.year} and {last_change.year} (same "
+        "series, so comparable): two small range reads, printed as the window means.",
+        "",
+        "```python",
+        f'''from osgeo import gdal
+import numpy as np
+
+gdal.UseExceptions()
+gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
+gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content")
+
+def window(url, box):
+    ds = gdal.Translate("", "/vsicurl/" + url, format="MEM", projWin=box)
+    return ds.GetRasterBand(1).ReadAsArray()
+
+box = {box}   # {place}
+old = window("{url_old}", box)
+new = window("{url_new}", box)
+print(round(float(np.nanmean(old)), 4), round(float(np.nanmean(new)), 4))''',
+        "```",
+        "",
+        "Each epoch's statistics (over the 1/8 overview level), from the index; DuckDB "
+        "lists are 1-based:",
+        "",
+        "```sql",
+        f"SELECT id, \"ghm:epoch\" AS epoch,\n"
+        f"       assets.data.bands[1].statistics.mean AS mean,\n"
+        f"       assets.data.bands[1].statistics.maximum AS maximum\n"
+        f"FROM read_parquet('{items_url(layer)}')\n"
+        f"ORDER BY epoch;",
+        "```",
+        "",
+        "## Quirks",
+        "",
+        f"- The display ramp (renders, overviews, styles) runs 0 to {layer.vmax:g} in "
+        f"{palettes.describe(layer.id)}."
+        + ("" if layer.id == "overall" else
+           " `tools/make_overview.py` sets it from the 98th percentile of the modified pixels "
+           "across epochs, rounded up to 0.05."),
+        "- `bands[0].statistics` come from the 1/8 overview level, not the 300 m pixels, "
+        "and are plain pixel means in EPSG:4326, where a pixel near the poles covers less "
+        "ground than one at the equator; the paper's Table 5 means differ"
+        + mean_gap(layer) + ".",
+    ]
+    if layer.id == "overall":
+        lines.append("- This is the cumulative index, not the sum of the eight classes: the "
+                     "paper combines threats so that it \"minimizes confounding effects caused "
+                     "by double-counting similar datasets\".")
+        lines.append("- The authors' summary tables are the collection assets "
+                     "`summary-stats-change` and `summary-stats-static` (zips on Zenodo).")
+    lines += layer_limits(layer)
+    lines += [
+        "",
+        "## Related collections",
+        "",
+        ("- The eight threat classes are sibling collections of this catalog; see the "
+         "[catalog README](../README.md)." if layer.id == "overall" else
+         "- [`overall`](../overall/collection.json) combines this class with the other seven."),
+        "",
+        "## Provenance",
+        "",
+        "Item JSON from Zenodo's API record listings (md5 and size per file) and from each "
+        "COG's header and one overview level, read by range with `tools/fetch_cogs.py`; "
+        "overviews by `tools/make_overview.py`.",
+    ]
+    return "\n".join(lines)
+
+
+def root_readme(layers_: list[Layer], up: dict) -> str:
+    rows = ["| Collection | Threat class | Items | Docs |", "|---|---|---:|---|"]
+    for l in layers_:
+        iucn = l.facts["iucn"]
+        cls = f"`{l.code}`" + ("" if iucn is None else f" (IUCN {iucn})")
+        rows.append(f"| [{collection_title(l)}]({browser(f'{l.id}/collection.json')}) | {cls} | "
+                    f"{len(l.epochs)} | [README]({l.id}/README.md) · [AGENTS]({l.id}/AGENTS.md) |")
+    ch, st = up["change"], up["static"]
+    return "\n".join([
+        "# Global Human Modification v3",
+        "",
+        nav_line("catalog.json"),
+        "",
+        "A Portolan mirror of the third version of the global human modification datasets "
+        f"by David M. Theobald and colleagues at The Nature Conservancy ([Theobald et al. "
+        f"2025, *Scientific Data* 12, 489]({PAPER})). For each 300 m pixel of land except "
+        "Antarctica the index gives the degree of human modification of terrestrial "
+        "ecosystems, from 0.0 to 1.0, built from 16 threats of the IUCN threat "
+        "classification grouped into eight classes. The authors publish a change series for "
+        "1990-2020 in five-year steps and a separate 2022 map, overall and per class. "
+        "Conservation planners use it for the Global Biodiversity Framework: the paper calls "
+        "it \"a fit-for-purpose, operational estimation of 'natural'\" for the headline "
+        "indicator of Goal A.",
+        "",
+        "The paper validates the 2022 map against the Global Land Use Emergent Dataset: "
+        "\"the root-mean squared error (RMSE) for the HM v3 dataset was 0.180 and 0.178 (300 "
+        "and 90 m)\".",
+        "",
+        "## Collections",
+        "",
+        "\n".join(rows),
+        "",
+        "## What is mirrored, and where the bytes are",
+        "",
+        f"- Zenodo record [{ch['record']}]({record_page(ch)}) ({ch['title']}, DOI "
+        f"[{ch['doi']}](https://doi.org/{ch['doi']})): "
+        f"{sum(1 for f in ch['files'] if f['key'].endswith('.tif'))} COGs, "
+        f"{sum(f['size'] for f in ch['files']) / 1e9:.1f} GB.",
+        f"- Zenodo record [{st['record']}]({record_page(st)}) ({st['title']}, DOI "
+        f"[{st['doi']}](https://doi.org/{st['doi']})): "
+        f"{sum(1 for f in st['files'] if f['key'].endswith('.tif'))} COGs, "
+        f"{sum(f['size'] for f in st['files']) / 1e9:.1f} GB.",
+        "- The COGs are linked in place: Zenodo answers cross-origin range requests "
+        "(`Access-Control-Allow-Origin: *`, HTTP 206), so browsers and GDAL read them "
+        "directly. It serves them slowly (measured at about 0.65 MB/s for one download) and "
+        "rate-limits requests, which is why this mirror does not copy 228 GB.",
+        "- Hosted here on Source Cooperative: the STAC JSON, one item index per collection, "
+        "an RGBA web overview per item (about 2.4 km), styles, thumbnails and these docs.",
+        f"- Not included: the [2025-2040 forecasts]({FORECAST}) (CC BY-NC 4.0, a non-commercial "
+        f"licence) and the 90 m 2022 map, which is only on [Earth Engine]({GEE_90M}).",
+        "",
+        "## Licence",
+        "",
+        "**CC BY 4.0.** Credit the authors and cite the paper. Why CC BY 4.0:",
+        "",
+        "- both Zenodo records carry the licence `cc-by-4.0` (their API's `license` field);",
+        f"- the paper's Data Records section: \"The human modification datasets are licensed "
+        f"under CC BY 4.0\" ([PMC copy]({PAPER_PMC}));",
+        f"- Google's [Earth Engine catalog page]({GEE_90M}) for the 2022 90 m assets lists "
+        f"\"CC-BY-4.0\", and the [GEE Community Catalog v3 page]({COMMUNITY_V3}) says \"CC BY "
+        "4.0\".",
+        "",
+        f"The CC BY-SA 4.0 reported for this data comes from the [GEE community page for "
+        f"gHM v1.5]({COMMUNITY_V15}), an earlier version of the dataset, not this one. The "
+        "authors' own statements agree on CC BY 4.0, so this mirror uses it.",
+        "",
+        f"Cite: {CITATION}.",
+        "",
+        "## Maintenance",
+        "",
+        f"Built from [{REPO.removeprefix('https://')}]({REPO}). A weekly job checks both "
+        "Zenodo records for a new version and republishes what changed; see the repository "
+        f"README. Contact: {CONTACT}.",
+        "",
+        "Start with the [agent guide](AGENTS.md).",
+    ])
+
+
+def root_agents(layers_: list[Layer], up: dict) -> str:
+    return "\n".join([
+        "# Agent guide: Global Human Modification v3",
+        "",
+        "## Shape of the catalog",
+        "",
+        f"- {len(layers_)} collections, one per threat code of the Zenodo file names: "
+        + ", ".join(f"`{l.id}` ({l.code})" for l in layers_) + ".",
+        "- One item per epoch in each; `ghm:series` separates the change series (`change`, "
+        "file names `..._<year>c_<code>.tif`) from the 2022 map (`static`, "
+        "`..._2022s_<code>_300.tif`).",
+        "- Every collection has `items.parquet` (stac-geoparquet). Query it instead of "
+        "walking JSON.",
+        "",
+        "## The data",
+        "",
+        "- One float32 band per COG: 0.0 is no modification, 1.0 full modification. Sea and "
+        "unmapped land (Antarctica) are NaN, and the files declare no nodata value: use "
+        "`np.nanmean`, or `WHERE NOT isnan(v)` style filters, never a sentinel.",
+        "- EPSG:4326, pixel 0.0026949458523585646 degrees (300 m at the equator), grid origin "
+        "-180.000823, 90.000412, so the grid overhangs the antimeridian by a fraction of a "
+        "pixel. Pixel area shrinks with latitude: weight by `cos(lat)` for area shares.",
+        "- The 2022 map uses newer inputs than the change series. The record: \"do not "
+        "calculate change with 1990-2020 datasets\". Change means 1990 to 2020.",
+        "",
+        "## Reading from Zenodo",
+        "",
+        "- `assets.data.href` is `https://zenodo.org/api/records/<record>/files/<name>/content`, "
+        "which answers range requests with CORS. Set "
+        "`GDAL_DISABLE_READDIR_ON_OPEN=EMPTY_DIR` and "
+        "`CPL_VSIL_CURL_ALLOWED_EXTENSIONS=/content` or GDAL probes for sidecar files.",
+        "- Zenodo returns `X-RateLimit-Limit` and `Retry-After` headers and throttles heavy "
+        "readers. Read windows, use one connection, and back off on HTTP 429.",
+        "- For a picture at continental scale use the item's `overview` asset (Source "
+        "Cooperative, Web Mercator, about 2.4 km).",
+        "",
+        "## Recipes",
+        "",
+        "Every epoch of every collection, from the item indexes (DuckDB):",
+        "",
+        "```sql",
+        "SELECT collection, count(*) AS epochs, min(\"ghm:epoch\") AS first,\n"
+        "       max(\"ghm:epoch\") AS last\n"
+        f"FROM read_parquet('{PUBLIC}/*/items.parquet')\n"
+        "GROUP BY collection ORDER BY collection;",
+        "```",
+        "",
+        "DuckDB expands the glob through the bucket listing; if your build cannot list "
+        "`data.source.coop`, pass the list of URLs instead:",
+        "",
+        "```sql",
+        "SELECT collection, count(*) AS epochs\n"
+        "FROM read_parquet([" + ", ".join(f"'{items_url(l)}'" for l in layers_[:3]) + "])\n"
+        "GROUP BY collection ORDER BY collection;",
+        "```",
+        "",
+        "Join two threat classes for one place (built-up and agriculture, 2020) by reading "
+        "the same window of both COGs; the grids are identical, so pixels align.",
+        "",
+        "```python",
+        '''import duckdb
+from osgeo import gdal
+import numpy as np
+
+gdal.UseExceptions()
+gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
+gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content")
+base = "''' + PUBLIC + '''"
+hrefs = dict(duckdb.sql(f"""
+    SELECT collection, assets.data.href
+    FROM read_parquet(['{base}/built-up/items.parquet', '{base}/agriculture/items.parquet'])
+    WHERE "ghm:epoch" = 2020""").fetchall())
+box = [4.6, 52.5, 5.1, 52.0]   # Amsterdam to Utrecht
+grids = {c: gdal.Translate("", "/vsicurl/" + u, format="MEM", projWin=box)
+         .GetRasterBand(1).ReadAsArray() for c, u in hrefs.items()}
+bu, ag = grids["built-up"], grids["agriculture"]
+print(bu.shape == ag.shape, round(float(np.nanmean(bu)), 3), round(float(np.nanmean(ag)), 3))''',
+        "```",
+        "",
+        "## Provenance",
+        "",
+        f"Mirrored from Zenodo records {up['change']['record']} and {up['static']['record']} "
+        "(newest versions at the last sync; `ghm:zenodo_records` on the root). Facts in the "
+        f"collection docs quote the [paper]({PAPER}) or were measured by the repository's "
+        "tools.",
+    ])
+
+
+# ---------------------------------------------------------------- build
+
+def write_items_parquet(items: list[tuple[dict, str]], out: Path) -> None:
+    import rustac
+    absolute = []
+    for item, rel_dir in items:
+        item = json.loads(json.dumps(item))
+        base = f"{PUBLIC}/{rel_dir}/"
+        for obj in [*item["assets"].values(), *item["links"]]:
+            obj["href"] = urljoin(base, obj["href"])
+        absolute.append(item)
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "items.parquet"
+        rustac.write_sync(str(path), absolute)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, out)
+
+
+def link_data(layers_: list[Layer], data: Path) -> None:
+    for l in layers_:
+        for e in l.epochs:
+            if not e.ov:
+                continue
+            src = data / e.ov["name"]
+            dst = CATALOG / e.dir / "overview.tif"
+            if not src.exists():
+                raise SystemExit(f"{src} is missing: run tools/make_overview.py")
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if dst.exists():
+                if os.path.samefile(src, dst):
+                    continue
+                dst.unlink()
+            os.link(src, dst)
+
+
+def build(data: Path | None) -> list[Layer]:
+    up = json.loads((STATE / "upstream.json").read_text())
+    layers_ = load(up)
+    if data:
+        link_data(layers_, data)
+    for l in layers_:
+        cdir = CATALOG / l.id
+        for e in (l.newest, l.oldest):
+            dump(cdir / "styles" / f"{e.year}.json", style_for(l, e))
+        items = []
+        for e in l.epochs:
+            item = item_for(e, l)
+            dump(CATALOG / e.dir / f"{e.id}.json", item)
+            items.append((item, e.dir))
+        write_items_parquet(items, cdir / "items.parquet")
+        coll = collection_for(l, up)
+        coll["assets"]["items"].update(file_meta(cdir / "items.parquet"))
+        dump(cdir / "collection.json", coll)
+        write_text(cdir / "README.md", collection_readme(l, up))
+        write_text(cdir / "AGENTS.md", collection_agents(l))
+    dump(CATALOG / "catalog.json", root_catalog(layers_, up))
+    write_text(CATALOG / "README.md", root_readme(layers_, up))
+    write_text(CATALOG / "AGENTS.md", root_agents(layers_, up))
+    return layers_
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--data", type=Path, default=None,
+                    help="tools/make_overview.py's output directory; its overviews are "
+                         "hard-linked into the tree for publishing")
+    args = ap.parse_args()
+    ls = build(args.data)
+    print(f"built {len(ls)} collections, {sum(len(l.epochs) for l in ls)} items")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

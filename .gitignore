@@ -36,3 +36,10 @@ __pycache__/
 *.pyc
 .venv/
 .ruff_cache/
+
+# Built by tools/ and published, never committed: each item's overview COG
+# (hard-linked in by build_catalog.py --data work/overviews) and the item
+# indexes. Item JSON, styles and thumbnails are tracked.
+/work
+grades/
+/.roborev/
