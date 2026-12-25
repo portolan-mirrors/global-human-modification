@@ -56,11 +56,12 @@ def ahead() -> int:
     pub_updated = root.get("ghm:zenodo_updated") or {}
     for k, v in pub_updated.items():
         if k in local and published.get(k) == local[k] and v > up[k]["updated"]:
-            newer[k] = f"{published[k]} updated {v}"
+            newer[k] = (f"record {published[k]}: published updated {v}, "
+                        f"this checkout {up[k]['updated']}")
     if newer:
-        print(f"the bucket describes Zenodo records {published}, this checkout {local}. A "
-              "sync published and did not commit: rerun its commit job before publishing "
-              "main.")
+        print(f"the bucket is ahead of this checkout: {newer} (bucket records {published}, "
+              f"this checkout {local}). A sync published and did not commit: rerun its "
+              "commit job before publishing main.")
         return 1
     print(f"published records {published or '(none)'} match this checkout")
     return 0

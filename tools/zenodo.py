@@ -79,28 +79,26 @@ def get_json(url: str) -> dict:
 
 
 def get_range(url: str, start: int, end: int) -> bytes:
-    """Bytes start..end inclusive. Refuses an answer that is not that range;
-    a transport error or a short body retries the same range, through the
-    same throttle and backoff."""
+    """Bytes start..end inclusive. Refuses an answer that is not that range.
+    Opening the request retries inside request(); a body that breaks or comes
+    back short is re-requested, ATTEMPTS times in all. A request() that has
+    run out of attempts is not retried again here."""
     for attempt in range(1, ATTEMPTS + 1):
-        try:
-            with request(url, headers={"Range": f"bytes={start}-{end}"},
-                         timeout=1800) as resp:
-                if resp.status != 206:
-                    raise SystemExit(f"{url}: asked for a range, got HTTP {resp.status}")
-                want = f"bytes {start}-{end}/"
-                got = resp.headers.get("Content-Range", "")
-                if not got.startswith(want):
-                    raise SystemExit(f"{url}: Content-Range {got!r}, expected {want}...")
+        with request(url, headers={"Range": f"bytes={start}-{end}"}, timeout=1800) as resp:
+            if resp.status != 206:
+                raise SystemExit(f"{url}: asked for a range, got HTTP {resp.status}")
+            want = f"bytes {start}-{end}/"
+            got = resp.headers.get("Content-Range", "")
+            if not got.startswith(want):
+                raise SystemExit(f"{url}: Content-Range {got!r}, expected {want}...")
+            try:
                 data = resp.read()
-            if len(data) == end - start + 1:
-                return data
-            problem = f"short read ({len(data)} of {end - start + 1} bytes)"
-        except (http.client.IncompleteRead, urllib.error.URLError, TimeoutError,
-                ConnectionError, OSError) as exc:
-            if isinstance(exc, urllib.error.HTTPError):
-                raise
-            problem = f"{type(exc).__name__}: {exc}"
+                problem = (None if len(data) == end - start + 1
+                           else f"short read ({len(data)} of {end - start + 1} bytes)")
+            except (http.client.IncompleteRead, TimeoutError, ConnectionError) as exc:
+                problem = f"{type(exc).__name__}: {exc}"
+        if problem is None:
+            return data
         if attempt == ATTEMPTS:
             raise SystemExit(f"{url}: {problem}, after {ATTEMPTS} tries")
         print(f"{url}: {problem}; retrying", file=sys.stderr)

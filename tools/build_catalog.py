@@ -1114,11 +1114,20 @@ def link_data(layers_: list[Layer], data: Path, partial: bool = False) -> None:
 
 def prune(layers_: list[Layer]) -> None:
     """Remove the generated item directories and styles that no state backs
-    (an epoch a new Zenodo version dropped). Only paths this generator writes:
-    an item directory is ``<collection>/<id>/`` holding ``<id>.json``."""
-    import shutil
+    (an epoch a new Zenodo version dropped), and the directory of a known
+    collection with no state left. Only paths this generator writes: an item
+    directory is ``<collection>/<id>/`` holding ``<id>.json``; a collection
+    directory is one of tools/layers.py's ids. ``_assets`` and anything
+    unknown stay."""
+    built = {l.id for l in layers_}
+    for cid in sorted({v[0] for v in layers.LAYERS.values()} - built):
+        if (CATALOG / cid).is_dir():
+            print(f"removing catalog/{cid}: no state backs the collection")
+            shutil.rmtree(CATALOG / cid)
     for l in layers_:
         cdir = CATALOG / l.id
+        if not cdir.is_dir():
+            continue
         keep = {e.id for e in l.epochs}
         for d in sorted(cdir.iterdir()):
             if d.is_dir() and (d / f"{d.name}.json").exists() and d.name not in keep:
