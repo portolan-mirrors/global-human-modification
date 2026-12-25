@@ -24,12 +24,12 @@ import numpy as np
 from osgeo import gdal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fetch_cogs  # noqa: E402
 import layers  # noqa: E402
 import palettes  # noqa: E402
 
 gdal.UseExceptions()
 ROOT = Path(__file__).resolve().parent.parent
-SPARSE = ROOT / "work" / "sparse"
 OUT = ROOT / "work" / "overviews"
 STATE = ROOT / "state"
 HALF = 20037508.342789244
@@ -46,19 +46,16 @@ def file_digests(path: Path) -> dict:
     return {"size": path.stat().st_size, "sha256": sha.hexdigest(), "md5": md5.hexdigest()}
 
 
-def footprint(src: gdal.Dataset, level: int) -> list[float]:
+def footprint(sample: gdal.Dataset) -> list[float]:
     """[w, s, e, n] of the valid pixels of the sampled level, rounded outward."""
-    band = src.GetRasterBand(1).GetOverview(level)
-    arr = band.ReadAsArray()
+    arr = sample.GetRasterBand(1).ReadAsArray()
     ok = np.isfinite(arr)
     rows, cols = np.where(ok.any(axis=1))[0], np.where(ok.any(axis=0))[0]
-    gt = src.GetGeoTransform()
-    fx = src.RasterXSize / band.XSize
-    fy = src.RasterYSize / band.YSize
-    w = gt[0] + cols[0] * gt[1] * fx
-    e = gt[0] + (cols[-1] + 1) * gt[1] * fx
-    n = gt[3] + rows[0] * gt[5] * fy
-    s = gt[3] + (rows[-1] + 1) * gt[5] * fy
+    gt = sample.GetGeoTransform()
+    w = gt[0] + cols[0] * gt[1]
+    e = gt[0] + (cols[-1] + 1) * gt[1]
+    n = gt[3] + rows[0] * gt[5]
+    s = gt[3] + (rows[-1] + 1) * gt[5]
     return [max(-180.0, np.floor(w * 100) / 100), max(-90.0, np.floor(s * 100) / 100),
             min(180.0, np.ceil(e * 100) / 100), min(90.0, np.ceil(n * 100) / 100)]
 
@@ -72,6 +69,8 @@ def colourise(values: np.ndarray, collection: str, vmax: float) -> np.ndarray:
     rgba = np.zeros((4, *values.shape), np.uint8)
     for i in range(3):
         rgba[i] = table[:, i][idx]
+    if palettes.zero_transparent(collection):
+        valid &= np.nan_to_num(values, nan=0.0) > 0
     rgba[:3, ~valid] = 0
     rgba[3] = np.where(valid, 255, 0)
     return rgba
@@ -79,12 +78,10 @@ def colourise(values: np.ndarray, collection: str, vmax: float) -> np.ndarray:
 
 def build(cog_state: dict, vmax: float) -> dict:
     meta = layers.parse(cog_state["key"])
-    src_path = SPARSE / cog_state["key"]
-    level = cog_state["sample"]["level"]
-    src = gdal.Open(str(src_path))
-    # Web Mercator cannot hold the poles: clip the level to its latitude range
-    # before warping, or PROJ rejects every polar row.
-    lvl = gdal.OpenEx(str(src_path), open_options=[f"OVERVIEW_LEVEL={level}"])
+    # The 1/8 level: a COG's internal overview, or the average fetch_cogs.py
+    # wrote for a file with none. Web Mercator cannot hold the poles: clip it
+    # to its latitude range before warping, or PROJ rejects every polar row.
+    lvl = fetch_cogs.open_sample(cog_state)
     clipped = gdal.Translate("", lvl, options=gdal.TranslateOptions(
         format="VRT", projWin=[-180.01, NORTH_LIMIT, 180.01, -NORTH_LIMIT]))
     warped = gdal.Warp("", clipped, options=gdal.WarpOptions(
@@ -104,6 +101,10 @@ def build(cog_state: dict, vmax: float) -> dict:
         band.SetColorInterpretation(interp)
         band.WriteArray(rgba[i - 1])
         vals = rgba[i - 1][valid] if i < 4 else rgba[3]
+        if vals.size == 0:
+            # Nothing visible (every source pixel is NaN or 0, as in years a
+            # threat class has no data): statistics of the zeros written.
+            vals = np.zeros(1, np.uint8)
         band.SetMetadata({"STATISTICS_MINIMUM": str(int(vals.min())),
                           "STATISTICS_MAXIMUM": str(int(vals.max())),
                           "STATISTICS_MEAN": f"{vals.mean():.4f}",
@@ -125,9 +126,10 @@ def build(cog_state: dict, vmax: float) -> dict:
     return {
         "item": meta["item"], "source": cog_state["key"], "source_md5": cog_state["md5"],
         "name": out.name, **file_digests(out), "vmax": vmax,
+        **palettes.signature(meta["collection"]),
         "shape": [SIZE, SIZE],
         "transform": [gt[1], gt[2], gt[0], gt[4], gt[5], gt[3]],
-        "footprint": footprint(src, level),
+        "footprint": footprint(lvl),
         "visible_percent": round(100 * float(valid.mean()), 3),
     }
 
@@ -171,6 +173,8 @@ def main() -> int:
         by_coll.setdefault(layers.parse(c["key"])["collection"], []).append(c)
     (STATE / "overviews").mkdir(parents=True, exist_ok=True)
     for coll, states in sorted(by_coll.items()):
+        if args.item and not any(layers.parse(c["key"])["item"] in args.item for c in states):
+            continue   # measure a collection's ramp only when one of its items is asked for
         vmax = display_max(coll, states)
         for c in states:
             item = layers.parse(c["key"])["item"]
@@ -181,8 +185,9 @@ def main() -> int:
             # Current when its source and ramp are unchanged, whether or not the
             # file is here: a sync runner holds only what it rebuilds, and
             # tools/publish.py refuses a declared file that is in neither place.
+            sig = palettes.signature(coll)
             if have and not args.force and have["source_md5"] == c["md5"] \
-                    and have["vmax"] == vmax:
+                    and have["vmax"] == vmax and all(have.get(k) == v for k, v in sig.items()):
                 continue
             st = build(c, vmax)
             sp.write_text(json.dumps(st, indent=1) + "\n")

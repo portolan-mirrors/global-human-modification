@@ -3,8 +3,8 @@
 The frame is the land between about 59 S and 84 N, all longitudes, at
 1024 x 683 px in Web Mercator, over the Esri World Light Gray canvas, from the
 newest item's RGBA overview (bilinear). Where the overview's alpha is 0 the
-basemap shows. The render fails, keeping the previous thumbnail, when less
-than a fifth of the frame is coloured.
+basemap shows. The render fails, keeping the previous thumbnail, when the
+overview colours less of the frame than MIN_COVER.
 
     python tools/make_thumbnail.py                 # every collection
     python tools/make_thumbnail.py --collection overall
@@ -30,7 +30,11 @@ OVERVIEWS = ROOT / "work" / "overviews"
 W, H = 1024, 683
 HALF = 20037508.342789244
 CENTRE_Y = 5.19e6          # metres: midway between 60 S and 84 N in Web Mercator
-MIN_COVER = 0.2
+# The blank probe: the share of the frame the overview must colour. The
+# overall index colours all mapped land; a threat class colours only the land
+# it reaches (0 is transparent), a few per mille for the sparsest.
+MIN_COVER = {"overall": 0.2}
+MIN_COVER_THREAT = 0.001
 BASEMAP = """<GDAL_WMS><Service name="TMS"><ServerUrl>https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${z}/${y}/${x}</ServerUrl></Service>
 <DataWindow><UpperLeftX>-20037508.34</UpperLeftX><UpperLeftY>20037508.34</UpperLeftY><LowerRightX>20037508.34</LowerRightX><LowerRightY>-20037508.34</LowerRightY><TileLevel>15</TileLevel><TileCountX>1</TileCountX><TileCountY>1</TileCountY><YOrigin>top</YOrigin></DataWindow>
 <Projection>EPSG:3857</Projection><BlockSizeX>256</BlockSizeX><BlockSizeY>256</BlockSizeY><BandsCount>3</BandsCount><Cache><Path>{cache}</Path></Cache></GDAL_WMS>"""
@@ -59,7 +63,8 @@ def render(overview: Path, out: Path) -> float:
     alpha = rgba[..., 3:4] / 255
     img = base[..., :3] * (1 - alpha) + rgba[..., :3] * alpha
     cover = float((alpha[..., 0] > 0).mean())
-    if cover < MIN_COVER:
+    collection = out.parent.name
+    if cover < MIN_COVER.get(collection, MIN_COVER_THREAT):
         raise SystemExit(f"{overview}: only {cover:.0%} of the frame is coloured; keeping the "
                          "previous thumbnail")
     out.parent.mkdir(parents=True, exist_ok=True)

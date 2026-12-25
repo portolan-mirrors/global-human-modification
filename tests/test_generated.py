@@ -9,8 +9,10 @@
 * Per collection, the ids of the COG states, the item files, the
   collection's item links and the parquet rows are the same set, with no
   duplicates.
-* Each item's data asset is the Zenodo file of its state: the content URL of
-  its record and key, with Zenodo's md5 as file:checksum and its size.
+* Each item's data asset is the Zenodo file of its state (the content URL of
+  its record and key, Zenodo's md5 as file:checksum, its size) or, where that
+  file fails GDAL's COG check, the hosted COG copy with its sha256, and a via
+  link to Zenodo's file. Either way it is a COG, rendered and visual.
 * Rebuilding the tree from the states changes no tracked file (the generator,
   not a hand edit, wrote it).
 
@@ -86,12 +88,28 @@ for href in children:
             continue
         data = item["assets"]["data"]
         url = f"https://zenodo.org/api/records/{state['record']}/files/{state['key']}/content"
-        if data.get("href") != url:
-            failures.append(f"{item['id']}: data href is not {url}")
-        if data.get("file:checksum") != "d50110" + state["md5"]:
-            failures.append(f"{item['id']}: data checksum is not Zenodo's md5")
-        if data.get("file:size") != state["size"]:
-            failures.append(f"{item['id']}: data size is not Zenodo's")
+        hosted = state.get("hosted")
+        if hosted:
+            # Zenodo's file is not a COG: the data asset is the checked copy.
+            if data.get("href") != "./data.tif" \
+                    or data.get("file:checksum") != "1220" + hosted["sha256"] \
+                    or data.get("file:size") != hosted["size"]:
+                failures.append(f"{item['id']}: data is not the hosted COG copy of the state")
+            if not any(lk["rel"] == "via" and lk["href"] == url for lk in item["links"]):
+                failures.append(f"{item['id']}: no via link to Zenodo's own file")
+        else:
+            if not state["cog"]["valid"]:
+                failures.append(f"{item['id']}: Zenodo's file fails the COG check, no copy")
+            if data.get("href") != url:
+                failures.append(f"{item['id']}: data href is not {url}")
+            if data.get("file:checksum") != "d50110" + state["md5"]:
+                failures.append(f"{item['id']}: data checksum is not Zenodo's md5")
+            if data.get("file:size") != state["size"]:
+                failures.append(f"{item['id']}: data size is not Zenodo's")
+        if "profile=cloud-optimized" not in data.get("type", "") \
+                or "renders" not in item["properties"] or "visual" not in data["roles"]:
+            failures.append(f"{item['id']}: the data asset is not typed, rendered and drawn "
+                            "as a COG")
     for col in ("assets", "links"):
         for value in table.column(col).to_pylist():
             hrefs = [a["href"] for a in (value.values() if col == "assets" else value) if a]

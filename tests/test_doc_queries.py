@@ -18,6 +18,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import duckdb
@@ -54,9 +55,25 @@ def run_sql(code: str) -> list[str]:
     return out
 
 
+# The Python recipes read small windows of the COGs on Zenodo with GDAL, which
+# has no request throttle of its own. Keep each read to a few large requests,
+# honour 429 with a long back-off, and pause between recipes, so a docs run
+# stays near Zenodo's one-request-a-second guidance (AGENTS.md).
+GDAL_GENTLE = {
+    "CPL_VSIL_CURL_CHUNK_SIZE": str(4 << 20),
+    "GDAL_INGESTED_BYTES_AT_OPEN": str(4 << 20),
+    "GDAL_HTTP_MAX_RETRY": "4",
+    "GDAL_HTTP_RETRY_DELAY": "30",
+    "GDAL_HTTP_USERAGENT": "portolan-mirrors-global-human-modification-docs-check/1.0",
+}
+PAUSE = 15   # seconds after a recipe that read from Zenodo
+
+
 def run_python(code: str) -> list[str]:
     proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
-                          timeout=900)
+                          timeout=900, env={**os.environ, **GDAL_GENTLE})
+    if "zenodo.org" in code:
+        time.sleep(PAUSE)
     if proc.returncode != 0:
         raise RuntimeError(proc.stderr.strip().splitlines()[-1] if proc.stderr else "failed")
     return proc.stdout.strip().splitlines()

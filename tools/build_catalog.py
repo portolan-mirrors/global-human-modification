@@ -64,6 +64,7 @@ EXT = {
     "contacts": "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
 }
 COG = "image/tiff; application=geotiff; profile=cloud-optimized"
+GEOTIFF = "image/tiff; application=geotiff"
 STYLE = "application/vnd.mapbox.style+json"
 PARQUET = "application/vnd.apache.parquet"
 BASEMAP = {
@@ -203,6 +204,17 @@ class Epoch:
                       + (" (2022 map)" if self.series == "static" else " (change series)"))
 
     @property
+    def hosted(self) -> dict | None:
+        """The COG copy this mirror hosts when Zenodo's file is not a COG
+        (fetch_cogs.py copies such a file whole, checks it and converts it)."""
+        return self.cog.get("hosted")
+
+    @property
+    def data_href(self) -> str:
+        """Where the 300 m values are read: the hosted copy, or Zenodo."""
+        return f"{PUBLIC}/{self.dir}/data.tif" if self.hosted else self.url
+
+    @property
     def bbox(self) -> list[float]:
         if self.ov:
             return self.ov["footprint"]
@@ -247,11 +259,11 @@ def load(up: dict) -> list[Layer]:
     epochs = []
     for p in sorted((STATE / "cogs").glob("*.json")):
         cog = json.loads(p.read_text())
-        if not cog["cog"]["valid"]:
-            # Every description says GDAL's COG check passes: a file that fails
-            # it needs a person to decide how to describe and serve it.
-            raise SystemExit(f"{cog['key']} fails GDAL's COG check: "
-                             f"{cog['cog']['errors']}; not building")
+        if not cog["cog"]["valid"] and not cog.get("hosted"):
+            # Every data asset is a COG: Zenodo's, or the copy fetch_cogs.py
+            # makes of a file that fails the check. Neither is here.
+            raise SystemExit(f"{cog['key']} fails GDAL's COG check and has no hosted COG "
+                             f"copy: {cog['cog']['errors']}; run tools/fetch_cogs.py")
         series = layers.parse(cog["key"])["series"]
         files = {f["key"]: f for f in up[series]["files"]}
         f = files.get(cog["key"])
@@ -277,11 +289,14 @@ def load(up: dict) -> list[Layer]:
 # ---------------------------------------------------------------- items
 
 def render_for(layer: Layer) -> dict:
+    zero = palettes.zero_transparent(layer.id)
     return {
-        "title": f"{short_title(layer)}, 0 to {layer.vmax:g} ({palettes.ramp_name(layer.id)})",
+        "title": (f"{short_title(layer)}, 0 to {layer.vmax:g} ({palettes.label(layer.id)}"
+                  + ("; 0 transparent)" if zero else ")")),
         "assets": ["data"],
         "colormap_name": palettes.ramp_name(layer.id),
-        "rescale": [[0, layer.vmax]],
+        "rescale": palettes.rescale(layer.id, layer.vmax),
+        **({"nodata": 0} if zero else {}),
         "resampling": "bilinear",
     }
 
@@ -310,9 +325,15 @@ def overview_asset(e: Epoch, layer: Layer, href: str, roles: list[str]) -> dict:
         "title": f"{e.meta['title']}, {e.year}, web overview (about 2.4 km)",
         "description": (
             f"8-bit RGBA picture of the {e.year} layer in Web Mercator on the zoom 6 grid, "
-            f"coloured 0 to {layer.vmax:g} in {palettes.describe(layer.id)}, as the item's "
-            "render draws the data (alpha 0 where the source is NaN). Rendered by tools/make_overview.py from the "
-            "upstream COG's internal overview at 1/8 resolution. Its pixels are colours, not "
+            f"coloured 0 to {layer.vmax:g} in {palettes.describe(layer.id)}"
+            + ", as the item's render draws the data"
+            + (" (alpha 0 where the source is NaN or 0)" if palettes.zero_transparent(layer.id)
+               else " (alpha 0 where the source is NaN)")
+            + ". Rendered by "
+            "tools/make_overview.py from the "
+            + ("8 x 8 average of a whole copy of the upstream file. " if e.hosted else
+               "upstream COG's internal overview at 1/8 resolution. ")
+            + "Its pixels are colours, not "
             "index values: use the data asset for analysis."),
         "file:size": ov["size"],
         "file:checksum": sha256_multihash(ov["sha256"]),
@@ -335,26 +356,40 @@ def item_for(e: Epoch, layer: Layer) -> dict:
         "datasets for 1990-2020\"." if e.series == "change" else
         "The 2022 map: the record calls it \"static\" data, not to be used to \"calculate "
         "change with 1990-2020 datasets\".")
+    h = e.hosted
+    if h:
+        source = (f"A cloud-optimized copy, hosted with this catalog, of `{e.cog['key']}` in "
+                  f"Zenodo record {e.cog['record']}: that file is not a COG (GDAL's check: "
+                  f"\"{e.cog['cog']['errors'][0]}\"; it is stored in one-row strips with no "
+                  "overviews), so tools/fetch_cogs.py copied it whole, checked Zenodo's md5, "
+                  "and rewrote it with GDAL (DEFLATE, 256 px tiles, "
+                  f"{len(h['overviews'])} overviews); the band checksum matches the source, "
+                  "so the values are the authors'. ")
+        layout = "Statistics are over an 8 x 8 average of the whole file."
+    else:
+        source = f"`{e.cog['key']}` in Zenodo record {e.cog['record']}, linked in place: "
+        layout = (f"DEFLATE, {g['block'][0]} px tiles, {len(g['overviews'])} internal "
+                  "overviews; GDAL's COG check passes. Statistics are over the internal "
+                  "overview at 1/8 resolution. Zenodo throttles heavy readers: see the agent "
+                  "guide before scripting reads.")
     assets = {
         "data": {
-            "href": e.url,
+            "href": "./data.tif" if h else e.url,
             "type": COG,
             # "visual" too: portolan-browser draws an item's best-scored COG,
             # and the item page must draw the 300 m values (with the render
             # below), not the 2.4 km overview.
             "roles": ["data", "visual"],
-            "title": f"{e.meta['title']}, {e.year}, 300 m (COG on Zenodo)",
+            "title": (f"{e.meta['title']}, {e.year}, 300 m "
+                      f"({'COG copy on Source Cooperative' if h else 'COG on Zenodo'})"),
             "description": (
-                f"`{e.cog['key']}` in Zenodo record {e.cog['record']}, linked in place: "
-                "one float32 band, the degree of human modification from 0.0 (none) to 1.0 "
-                "(full), NaN outside mapped land (no nodata tag; NaN marks it). "
+                source + "One float32 band, the degree of human modification from 0.0 "
+                "(none) to 1.0 (full), NaN outside mapped land (no nodata tag; NaN marks it). "
                 f"{g['shape'][1]:,} x {g['shape'][0]:,} pixels of {g['transform'][0]:.10f} "
-                f"degrees (300 m at the equator), EPSG:4326, DEFLATE, {g['block'][0]} px tiles, "
-                f"{len(g['overviews'])} internal overviews; GDAL's COG check passes. "
-                "Statistics are over the internal overview at 1/8 resolution. Zenodo "
-                "throttles heavy readers: see the agent guide before scripting reads."),
-            "file:size": e.cog["size"],
-            "file:checksum": md5_multihash(e.cog["md5"]),
+                f"degrees (300 m at the equator), EPSG:4326. {layout}"),
+            "file:size": h["size"] if h else e.cog["size"],
+            "file:checksum": (sha256_multihash(h["sha256"]) if h
+                              else md5_multihash(e.cog["md5"])),
             # No "nodata": the files declare none, NaN marks it, and rustac
             # (which writes items.parquet) rejects the raster extension's "nan".
             "data_type": g["data_type"],
@@ -410,6 +445,9 @@ def item_for(e: Epoch, layer: Layer) -> dict:
              "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"},
             {"rel": "via", "href": record_page(e.rec), "type": "text/html",
              "title": f"Zenodo record {e.rec['record']}: {e.rec['title']}"},
+            *([{"rel": "via", "href": e.url, "type": GEOTIFF,
+                "title": f"Zenodo's own file, {e.cog['key']} (striped GeoTIFF, not a COG; "
+                         "the data asset is a COG copy of it)"}] if e.hosted else []),
             {"rel": "cite-as", "href": f"https://doi.org/{e.rec['doi']}", "type": "text/html",
              "title": f"Dataset DOI {e.rec['doi']}"},
             {"rel": "alternate", "href": browser(f"{e.dir}/{e.id}.json"), "type": "text/html",
@@ -433,7 +471,7 @@ def short_title(layer: Layer) -> str:
 
 def style_for(layer: Layer, e: Epoch) -> dict:
     ov_url = f"cog://{PUBLIC}/{e.dir}/overview.tif"
-    data_url = f"cog://{e.url}{palettes.cog_hash(layer.id, layer.vmax)}"
+    data_url = f"cog://{e.data_href}{palettes.cog_hash(layer.id, layer.vmax)}"
     attribution = ATTRIBUTION
     return {
         "version": 8,
@@ -445,7 +483,12 @@ def style_for(layer: Layer, e: Epoch) -> dict:
             f"on Source Cooperative; from zoom {OVERVIEW_MAXZOOM + 1} the 300 m COG on Zenodo, "
             "coloured in the client by maplibre-cog-protocol with its closest scheme ("
             f"`{palettes.cog_hash(layer.id, layer.vmax)}`). NaN (sea, unmapped land) is "
-            "transparent. Needs maplibre-cog-protocol for cog:// sources.")},
+            "transparent"
+            + ("; 0 is transparent in the overview, but maplibre-cog-protocol cannot make a "
+               "value transparent, so from zoom "
+               f"{OVERVIEW_MAXZOOM + 1} land this threat does not reach takes the ramp's "
+               "lowest colour" if palettes.zero_transparent(layer.id) else "")
+            + ". Needs maplibre-cog-protocol for cog:// sources.")},
         "sources": {
             "basemap": BASEMAP,
             "overview": {"type": "raster", "tileSize": 256, "url": ov_url,
@@ -607,7 +650,10 @@ def root_catalog(layers_: list[Layer], up: dict) -> dict:
             "industrial human activity modifies every 300 m of land, from 0 to 1, as a "
             "1990-2020 change series every five years and a 2022 map, overall and for each of "
             f"eight threat classes ({len(layers_)} collections). The COGs are linked in place on "
-            f"[Zenodo]({record_page(up['change'])}), CC BY 4.0. Read the "
+            f"[Zenodo]({record_page(up['change'])}), CC BY 4.0"
+            + (", except where Zenodo's file is not a COG and this catalog hosts a COG copy"
+               if any(e.hosted for l in layers_ for e in l.epochs) else "")
+            + ". Read the "
             "[agent guide](AGENTS.md) before you script reads."),
         "updated": max(utc(r["updated"]) for r in up.values()),
         "ghm:zenodo_records": {s: r["record"] for s, r in up.items()},
@@ -687,7 +733,7 @@ gdal.UseExceptions()
 gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
 gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", "/content")
 
-url = "{e.url}"
+url = "{e.data_href}"
 # A 0.5 x 0.5 degree window ({place}), at 300 m, read by range.
 ds = gdal.Translate("", "/vsicurl/" + url, format="MEM", projWin={box})
 h = ds.GetRasterBand(1).ReadAsArray()
@@ -730,8 +776,9 @@ def collection_readme(layer: Layer, up: dict) -> str:
         "\"Mean (paper)\" is Table 5 of the paper (global means at 300 m; a dash where the "
         "paper says the data were not available). The other columns were measured by "
         "`tools/fetch_cogs.py` over each COG's internal overview at 1/8 resolution (about "
-        "2.4 km), so they approximate the 300 m values. \"Modified land\" is the share of "
-        "land pixels above 0.",
+        "2.4 km), as plain pixel means that are not weighted by area, so they differ from the "
+        "paper's. \"Modified land\" is the share of "
+        "mapped pixels above 0.",
         "",
         epoch_table(layer),
         "",
@@ -740,11 +787,14 @@ def collection_readme(layer: Layer, up: dict) -> str:
         parts += [
             "The paper groups the index into classes: \"very low (H < 0.01), low (H = "
             "0.01-0.1), ... moderate (H = 0.1-0.4), ... high, and ... very high modification "
-            "(H > 0.7)\". Share of land pixels in each class, from the same overview level:",
+            "(H > 0.7)\". Share of mapped pixels in each class, from the same overview level. "
+            "Pixels are counted, not weighted by area: a pixel in EPSG:4326 covers less ground "
+            "toward the poles, so the far north, mostly very low, counts for more than its "
+            "area. Compare the trend, not the level, with the paper's shares:",
             "",
             class_table(layer),
             "",
-            "For 2022 the paper reports 43 %, 27 %, 20 %, 8 % and 2 %.",
+            "For 2022 the paper reports 43 %, 27 %, 20 %, 8 % and 2 % \"globally\".",
             "",
         ]
     parts += [
@@ -804,6 +854,17 @@ def layer_limits(layer: Layer) -> list[str]:
         out.append("- The records name this class HI and the paper HA (\"HA and HI are "
                    "interchangeable\"). Its values are small everywhere: the overview maximum "
                    f"is {max(e.cog['stats']['maximum'] for e in layer.epochs):.3f}.")
+    for e in layer.epochs:
+        if e.hosted:
+            g = e.cog["grid"]
+            _, _, _, _, ee, f = g["transform"]
+            out.append(
+                f"- Zenodo's {e.year} file (`{e.cog['key']}`) is not a cloud-optimized "
+                "GeoTIFF (one-row strips, no overviews), so this catalog hosts a COG copy "
+                f"with the same values, and the {e.year} item's `data` asset is that copy, on "
+                "Source Cooperative, not Zenodo. Its grid also differs from the other files: "
+                f"{g['shape'][0]:,} rows from {f:.2f} to {f + ee * g['shape'][0]:.2f} degrees "
+                "latitude, not 90 to -90.")
     if layer.vmax < 1:
         out.append(f"- The colour ramp stops at {layer.vmax:g}, not 1, so that small values "
                    "show; values above it take the top colour.")
@@ -822,9 +883,12 @@ def mean_gap(layer: Layer) -> str:
 
 
 def collection_agents(layer: Layer) -> str:
-    first_change = layer.change[0]
+    # The first epoch with any modified pixel: before it a class can be all
+    # zeros (biological resource use, 1990-2000), and a change from 0 says little.
+    first_change = next((e for e in layer.change if e.cog["stats"]["maximum"] > 0),
+                        layer.change[0])
     last_change = layer.change[-1]
-    url_old, url_new = first_change.url, last_change.url
+    url_old, url_new = first_change.data_href, last_change.data_href
     place, box = content.PLACES[layer.id]
     lines = [
         f"# Agent guide: {collection_title(layer)}",
@@ -914,6 +978,8 @@ print(round(float(np.nanmean(old)), 4), round(float(np.nanmean(new)), 4))''',
 
 
 def root_readme(layers_: list[Layer], up: dict) -> str:
+    hosted = [e for l in layers_ for e in l.epochs if e.hosted]
+    n_linked = sum(len(l.epochs) for l in layers_) - len(hosted)
     rows = ["| Collection | Threat class | Items | Docs |", "|---|---|---:|---|"]
     for l in layers_:
         iucn = l.facts["iucn"]
@@ -933,9 +999,10 @@ def root_readme(layers_: list[Layer], up: dict) -> str:
         "ecosystems, from 0.0 to 1.0, built from 16 threats of the IUCN threat "
         "classification grouped into eight classes. The authors publish a change series for "
         "1990-2020 in five-year steps and a separate 2022 map, overall and per class. "
-        "Conservation planners use it for the Global Biodiversity Framework: the paper calls "
-        "it \"a fit-for-purpose, operational estimation of 'natural'\" for the headline "
-        "indicator of Goal A.",
+        "The authors expect it to support reporting on the CBD's Global Biodiversity Framework: the "
+        "headline indicator for Goal A is the extent of natural ecosystems, and \"HM "
+        "provides a fit-for-purpose, operational estimation of 'natural' defined as the "
+        "complement of human modified\".",
         "",
         "The paper validates the 2022 map against the Global Land Use Emergent Dataset: "
         "\"the root-mean squared error (RMSE) for the HM v3 dataset was 0.180 and 0.178 (300 "
@@ -949,18 +1016,22 @@ def root_readme(layers_: list[Layer], up: dict) -> str:
         "",
         f"- Zenodo record [{ch['record']}]({record_page(ch)}) ({ch['title']}, DOI "
         f"[{ch['doi']}](https://doi.org/{ch['doi']})): "
-        f"{sum(1 for f in ch['files'] if f['key'].endswith('.tif'))} COGs, "
+        f"{sum(1 for f in ch['files'] if f['key'].endswith('.tif'))} GeoTIFFs, "
         f"{sum(f['size'] for f in ch['files']) / 1e9:.1f} GB.",
         f"- Zenodo record [{st['record']}]({record_page(st)}) ({st['title']}, DOI "
         f"[{st['doi']}](https://doi.org/{st['doi']})): "
-        f"{sum(1 for f in st['files'] if f['key'].endswith('.tif'))} COGs, "
+        f"{sum(1 for f in st['files'] if f['key'].endswith('.tif'))} GeoTIFFs, "
         f"{sum(f['size'] for f in st['files']) / 1e9:.1f} GB.",
-        "- The COGs are linked in place: Zenodo answers cross-origin range requests "
-        "(`Access-Control-Allow-Origin: *`, HTTP 206), so browsers and GDAL read them "
-        "directly. It serves them slowly (measured at about 0.65 MB/s for one download) and "
-        "rate-limits requests, which is why this mirror does not copy 228 GB.",
+        f"- {n_linked} of them are COGs, linked in place: Zenodo answers cross-origin range "
+        "requests (`Access-Control-Allow-Origin: *`, HTTP 206), so browsers and GDAL read "
+        "them directly. It serves them slowly (measured at about 0.65 MB/s for one download) "
+        "and rate-limits requests, which is why this mirror does not copy 228 GB.",
+        *[f"- `{e.cog['key']}` is not a COG (one-row strips, no overviews), so this catalog "
+          f"hosts a COG copy with the same values ({e.hosted['size'] / 1e9:.1f} GB) as the "
+          f"[`{e.id}`]({e.dir}/{e.id}.json) item's data." for e in hosted],
         "- Hosted here on Source Cooperative: the STAC JSON, one item index per collection, "
-        "an RGBA web overview per item (about 2.4 km), styles, thumbnails and these docs.",
+        "an RGBA web overview per item (about 2.4 km), styles, thumbnails and these docs"
+        + (", and the COG copy above." if hosted else "."),
         f"- Not included: the [2025-2040 forecasts]({FORECAST}) (CC BY-NC 4.0, a non-commercial "
         f"licence) and the 90 m 2022 map, which is only on [Earth Engine]({GEE_90M}).",
         "",
@@ -1091,25 +1162,30 @@ def write_items_parquet(items: list[tuple[dict, str]], out: Path) -> None:
 
 
 def link_data(layers_: list[Layer], data: Path, partial: bool = False) -> None:
-    """Hard-link each item's overview from ``data`` into the tree. ``partial``
-    (the sync, on a runner holding only the overviews it rendered) links what
-    is there and leaves the rest to publish.py's check against the bucket."""
+    """Hard-link each item's overview from ``data``, and each hosted COG copy
+    from work/hosted, into the tree. ``partial`` (the sync, on a runner
+    holding only what it rebuilt) links what is there and leaves the rest to
+    publish.py's check against the bucket."""
     for l in layers_:
         for e in l.epochs:
-            if not e.ov:
-                continue
-            src = data / e.ov["name"]
-            dst = CATALOG / e.dir / "overview.tif"
-            if not src.exists():
-                if partial:
-                    continue
-                raise SystemExit(f"{src} is missing: run tools/make_overview.py")
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            if dst.exists():
-                if os.path.samefile(src, dst):
-                    continue
-                dst.unlink()
-            os.link(src, dst)
+            pairs = []
+            if e.ov:
+                pairs.append((data / e.ov["name"], CATALOG / e.dir / "overview.tif",
+                              "tools/make_overview.py"))
+            if e.hosted:
+                pairs.append((ROOT / "work" / "hosted" / e.hosted["name"],
+                              CATALOG / e.dir / "data.tif", "tools/fetch_cogs.py"))
+            for src, dst, tool in pairs:
+                if not src.exists():
+                    if partial:
+                        continue
+                    raise SystemExit(f"{src} is missing: run {tool}")
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                if dst.exists():
+                    if os.path.samefile(src, dst):
+                        continue
+                    dst.unlink()
+                os.link(src, dst)
 
 
 def prune(layers_: list[Layer]) -> None:
