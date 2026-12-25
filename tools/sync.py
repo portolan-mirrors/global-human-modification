@@ -109,7 +109,8 @@ def main() -> int:
         if any(layers.parse(k)["collection"] == coll for k in summary["due"]) \
                 and path.exists() and path.stem in due_items:
             make_thumbnail.render(path, ROOT / "catalog" / coll / "thumbnail.png")
-    build_catalog.build(None)
+    # Link the overviews this run rendered; the others are already in the bucket.
+    build_catalog.build(ROOT / "work" / "overviews", partial=True)
     summary["rebuilt"] = sorted(due_items)
     write_summary(summary)
     return 0

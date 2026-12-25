@@ -39,7 +39,7 @@ def localize(code: str) -> str:
     if not LOCAL:
         return code
     local = str((ROOT / LOCAL).resolve())
-    return re.sub(re.escape(PUBLIC) + r"/([a-z*-]+)/items\.parquet",
+    return re.sub(re.escape(PUBLIC) + r"/([a-z-]+)/items\.parquet",
                   lambda m: f"{local}/{m.group(1)}/items.parquet", code)
 
 

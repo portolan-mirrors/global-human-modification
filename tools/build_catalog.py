@@ -247,6 +247,11 @@ def load(up: dict) -> list[Layer]:
     epochs = []
     for p in sorted((STATE / "cogs").glob("*.json")):
         cog = json.loads(p.read_text())
+        if not cog["cog"]["valid"]:
+            # Every description says GDAL's COG check passes: a file that fails
+            # it needs a person to decide how to describe and serve it.
+            raise SystemExit(f"{cog['key']} fails GDAL's COG check: "
+                             f"{cog['cog']['errors']}; not building")
         series = layers.parse(cog["key"])["series"]
         files = {f["key"]: f for f in up[series]["files"]}
         f = files.get(cog["key"])
@@ -602,10 +607,13 @@ def root_catalog(layers_: list[Layer], up: dict) -> dict:
             "industrial human activity modifies every 300 m of land, from 0 to 1, as a "
             "1990-2020 change series every five years and a 2022 map, overall and for each of "
             f"eight threat classes ({len(layers_)} collections). The COGs are linked in place on "
-            "[Zenodo](https://zenodo.org/records/16907328), CC BY 4.0. Read the "
+            f"[Zenodo]({record_page(up['change'])}), CC BY 4.0. Read the "
             "[agent guide](AGENTS.md) before you script reads."),
         "updated": max(utc(r["updated"]) for r in up.values()),
         "ghm:zenodo_records": {s: r["record"] for s, r in up.items()},
+        # Zenodo's last-modified time of each record, so tools/compare_published.py
+        # can tell a published metadata-only edit (same record id) from an older one.
+        "ghm:zenodo_updated": {s: r["updated"] for s, r in up.items()},
         "links": [
             {"rel": "root", "href": "./catalog.json", "type": "application/json",
              "title": "Global Human Modification v3"},
@@ -1021,21 +1029,14 @@ def root_agents(layers_: list[Layer], up: dict) -> str:
         "",
         "## Recipes",
         "",
-        "Every epoch of every collection, from the item indexes (DuckDB):",
+        "Every epoch of every collection, from the nine item indexes (DuckDB; plain "
+        "HTTPS cannot be globbed, so the URLs are listed):",
         "",
         "```sql",
         "SELECT collection, count(*) AS epochs, min(\"ghm:epoch\") AS first,\n"
         "       max(\"ghm:epoch\") AS last\n"
-        f"FROM read_parquet('{PUBLIC}/*/items.parquet')\n"
-        "GROUP BY collection ORDER BY collection;",
-        "```",
-        "",
-        "DuckDB expands the glob through the bucket listing; if your build cannot list "
-        "`data.source.coop`, pass the list of URLs instead:",
-        "",
-        "```sql",
-        "SELECT collection, count(*) AS epochs\n"
-        "FROM read_parquet([" + ", ".join(f"'{items_url(l)}'" for l in layers_[:3]) + "])\n"
+        "FROM read_parquet([\n"
+        + ",\n".join(f"  '{items_url(l)}'" for l in layers_) + "\n])\n"
         "GROUP BY collection ORDER BY collection;",
         "```",
         "",
@@ -1089,7 +1090,10 @@ def write_items_parquet(items: list[tuple[dict, str]], out: Path) -> None:
         shutil.copyfile(path, out)
 
 
-def link_data(layers_: list[Layer], data: Path) -> None:
+def link_data(layers_: list[Layer], data: Path, partial: bool = False) -> None:
+    """Hard-link each item's overview from ``data`` into the tree. ``partial``
+    (the sync, on a runner holding only the overviews it rendered) links what
+    is there and leaves the rest to publish.py's check against the bucket."""
     for l in layers_:
         for e in l.epochs:
             if not e.ov:
@@ -1097,6 +1101,8 @@ def link_data(layers_: list[Layer], data: Path) -> None:
             src = data / e.ov["name"]
             dst = CATALOG / e.dir / "overview.tif"
             if not src.exists():
+                if partial:
+                    continue
                 raise SystemExit(f"{src} is missing: run tools/make_overview.py")
             dst.parent.mkdir(parents=True, exist_ok=True)
             if dst.exists():
@@ -1106,11 +1112,31 @@ def link_data(layers_: list[Layer], data: Path) -> None:
             os.link(src, dst)
 
 
-def build(data: Path | None) -> list[Layer]:
+def prune(layers_: list[Layer]) -> None:
+    """Remove the generated item directories and styles that no state backs
+    (an epoch a new Zenodo version dropped). Only paths this generator writes:
+    an item directory is ``<collection>/<id>/`` holding ``<id>.json``."""
+    import shutil
+    for l in layers_:
+        cdir = CATALOG / l.id
+        keep = {e.id for e in l.epochs}
+        for d in sorted(cdir.iterdir()):
+            if d.is_dir() and (d / f"{d.name}.json").exists() and d.name not in keep:
+                print(f"removing {d.relative_to(ROOT)}: no state backs it")
+                shutil.rmtree(d)
+        styles = {f"{e.year}.json" for e in (l.newest, l.oldest)}
+        for f in sorted((cdir / "styles").glob("*.json")):
+            if f.name not in styles:
+                print(f"removing {f.relative_to(ROOT)}: not a current style")
+                f.unlink()
+
+
+def build(data: Path | None, partial: bool = False) -> list[Layer]:
     up = json.loads((STATE / "upstream.json").read_text())
     layers_ = load(up)
+    prune(layers_)
     if data:
-        link_data(layers_, data)
+        link_data(layers_, data, partial)
     for l in layers_:
         cdir = CATALOG / l.id
         for e in (l.newest, l.oldest):

@@ -81,11 +81,51 @@ with tempfile.TemporaryDirectory() as tmp:
     up = tmp / "upstream.json"
     up.write_text(json.dumps({"change": rec("300", [(AA, "a")])}))
     fetch_cogs.STATE = cogs
+    real_get_range = fetch_cogs.zenodo.get_range
     fetch_cogs.zenodo.get_range = lambda *a, **k: failures.append("retarget made a request")
     sys.argv = ["fetch_cogs.py", "--upstream", str(up)]
     fetch_cogs.main()
     check("retarget", json.loads((cogs / "HMv20240801_2020c_AA.json").read_text())["record"],
           "300")
+    fetch_cogs.zenodo.get_range = real_get_range
+
+# Zenodo client: a body that breaks once is re-read; Retry-After is never cut.
+import http.client  # noqa: E402
+
+import zenodo  # noqa: E402
+
+
+class FakeResp:
+    def __init__(self, body, fail):
+        self.status, self.body, self.fail = 206, body, fail
+        self.headers = {"Content-Range": f"bytes 0-{len(body) - 1}/99"}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self):
+        if self.fail:
+            raise http.client.IncompleteRead(b"x")
+        return self.body
+
+
+calls = []
+real_request, real_sleep = zenodo.request, zenodo.time.sleep
+zenodo.request = lambda url, headers=None, timeout=0: (
+    calls.append(1) or FakeResp(b"abcd", fail=len(calls) == 1))
+zenodo.time.sleep = lambda s: None
+check("range retried after a broken body", (zenodo.get_range("u", 0, 3), len(calls)),
+      (b"abcd", 2))
+zenodo.request, zenodo.time.sleep = real_request, real_sleep
+check("short Retry-After is waited out", zenodo.backoff("30", 1), 30.0)
+try:
+    zenodo.backoff(str(zenodo.MAX_WAIT + 1), 1)
+    failures.append("a Retry-After above MAX_WAIT should stop the run")
+except SystemExit:
+    print("ok  long Retry-After stops instead of retrying early")
 
 if failures:
     print("\n".join(f"FAIL {f}" for f in failures))

@@ -30,21 +30,16 @@ errors: list[str] = []
 skipped = 0
 
 CI_LIGHT = os.environ.get("CI_LIGHT") == "1"
-# The exemption reads the suffix, plus the one exact path pattern below. A
-# broad directory rule or a path prefix rule widens on its own as the catalog
-# grows; this tuple and that full-path pattern do not.
-DATA_SUFFIXES = (
-    ".parquet", ".pmtiles", ".tif", ".tiff", ".copc.laz", ".laz", ".gpkg",
-    ".zarr", ".geojsonl", ".shp", ".zip",
-    ".tif.aux.xml",  # GDAL's attribute-table sidecar of a COG
-)
+# The exemption reads the suffix only (here: each item's overview.tif and each
+# collection's items.parquet). A directory or path-prefix rule would widen on
+# its own as the catalog grows; this tuple does not.
+DATA_SUFFIXES = (".parquet", ".tif")
 def is_remote(href: str) -> bool:
     return "://" in href or href.startswith(("#", "mailto:"))
 
 
-def is_unpublished_data(href: str, doc: Path) -> bool:
-    """True when href (in the STAC document doc) points at a file kept out
-    of git on purpose."""
+def is_unpublished_data(href: str) -> bool:
+    """True when href points at a file kept out of git on purpose."""
     return CI_LIGHT and href.lower().endswith(DATA_SUFFIXES)
 
 
@@ -89,7 +84,7 @@ for path in documents:
         href = asset.get("href", "")
         if not href or is_remote(href):
             continue
-        if is_unpublished_data(href, path):
+        if is_unpublished_data(href):
             skipped += 1
             continue
         checked += 1

@@ -51,6 +51,12 @@ def ahead() -> int:
     # Zenodo numbers a new version above the old one: the bucket is ahead when
     # it names a higher record id for a series than this checkout does.
     newer = {k: v for k, v in published.items() if int(v) > int(local.get(k, 0))}
+    # A metadata-only edit keeps the record id and moves Zenodo's "updated".
+    # ISO 8601 times in one zone (Zenodo writes +00:00) compare as strings.
+    pub_updated = root.get("ghm:zenodo_updated") or {}
+    for k, v in pub_updated.items():
+        if k in local and published.get(k) == local[k] and v > up[k]["updated"]:
+            newer[k] = f"{published[k]} updated {v}"
     if newer:
         print(f"the bucket describes Zenodo records {published}, this checkout {local}. A "
               "sync published and did not commit: rerun its commit job before publishing "

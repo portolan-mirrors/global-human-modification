@@ -10,6 +10,7 @@ request here goes through one throttle: one request at a time, at least
 """
 from __future__ import annotations
 
+import http.client
 import json
 import sys
 import time
@@ -38,6 +39,21 @@ def _wait() -> None:
     _last = time.monotonic()
 
 
+MAX_WAIT = 900   # seconds: a longer Retry-After ends the run instead
+
+
+def backoff(retry_after: str | None, attempt: int) -> float:
+    """How long to wait before the next try. Never shorter than Retry-After
+    asks; a wait longer than MAX_WAIT stops the run (the next scheduled run
+    tries again) rather than retrying early."""
+    if retry_after and retry_after.strip().isdigit():
+        delay = float(retry_after)
+        if delay > MAX_WAIT:
+            raise SystemExit(f"Zenodo asks to wait {delay:.0f} s (Retry-After); stopping")
+        return delay
+    return 10 * 2 ** attempt
+
+
 def request(url: str, headers: dict | None = None, timeout: float = 120):
     """urlopen through the throttle, honouring Retry-After on 429 and 5xx."""
     hdrs = {"User-Agent": USER_AGENT, **(headers or {})}
@@ -49,9 +65,7 @@ def request(url: str, headers: dict | None = None, timeout: float = 120):
         except urllib.error.HTTPError as exc:
             if exc.code != 429 and exc.code < 500 or attempt == ATTEMPTS:
                 raise
-            delay = exc.headers.get("Retry-After")
-            time.sleep(min(float(delay), 300) if delay and delay.isdigit()
-                       else 10 * 2 ** attempt)
+            time.sleep(backoff(exc.headers.get("Retry-After"), attempt))
         except (urllib.error.URLError, TimeoutError, ConnectionError):
             if attempt == ATTEMPTS:
                 raise
@@ -65,18 +79,33 @@ def get_json(url: str) -> dict:
 
 
 def get_range(url: str, start: int, end: int) -> bytes:
-    """Bytes start..end inclusive. Refuses an answer that is not that range."""
-    with request(url, headers={"Range": f"bytes={start}-{end}"}, timeout=1800) as resp:
-        if resp.status != 206:
-            raise SystemExit(f"{url}: asked for a range, got HTTP {resp.status}")
-        want = f"bytes {start}-{end}/"
-        got = resp.headers.get("Content-Range", "")
-        if not got.startswith(want):
-            raise SystemExit(f"{url}: Content-Range {got!r}, expected {want}...")
-        data = resp.read()
-    if len(data) != end - start + 1:
-        raise SystemExit(f"{url}: short read ({len(data)} of {end - start + 1} bytes)")
-    return data
+    """Bytes start..end inclusive. Refuses an answer that is not that range;
+    a transport error or a short body retries the same range, through the
+    same throttle and backoff."""
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            with request(url, headers={"Range": f"bytes={start}-{end}"},
+                         timeout=1800) as resp:
+                if resp.status != 206:
+                    raise SystemExit(f"{url}: asked for a range, got HTTP {resp.status}")
+                want = f"bytes {start}-{end}/"
+                got = resp.headers.get("Content-Range", "")
+                if not got.startswith(want):
+                    raise SystemExit(f"{url}: Content-Range {got!r}, expected {want}...")
+                data = resp.read()
+            if len(data) == end - start + 1:
+                return data
+            problem = f"short read ({len(data)} of {end - start + 1} bytes)"
+        except (http.client.IncompleteRead, urllib.error.URLError, TimeoutError,
+                ConnectionError, OSError) as exc:
+            if isinstance(exc, urllib.error.HTTPError):
+                raise
+            problem = f"{type(exc).__name__}: {exc}"
+        if attempt == ATTEMPTS:
+            raise SystemExit(f"{url}: {problem}, after {ATTEMPTS} tries")
+        print(f"{url}: {problem}; retrying", file=sys.stderr)
+        time.sleep(10 * 2 ** attempt)
+    raise AssertionError("unreachable")
 
 
 def content_url(record: str, key: str) -> str:

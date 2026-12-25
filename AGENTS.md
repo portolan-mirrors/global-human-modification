@@ -47,9 +47,9 @@ indexes, overviews (about 2.4 km RGBA), styles and thumbnails.
 
 Every request to Zenodo goes through `tools/zenodo.py`: one at a time, at
 least 1.1 s apart, honouring `Retry-After`. Never add a thread pool or a
-second reader, and never route around a block (for example by pushing so
-that CI reads from GitHub's addresses). Other mirrors read Zenodo from the
-same machine.
+second reader, and never route around a 429 or a block (for example by
+rerunning the read from another machine). Other mirrors read Zenodo from
+the same VM.
 
 ### Edit the generator, not its output
 

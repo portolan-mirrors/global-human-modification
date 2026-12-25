@@ -167,7 +167,13 @@ jobs:
             fi
           }
           guard HEAD
-          cp -r "$RUNNER_TEMP/tracked/state/." state/
+          # Mirror the artifact, deletions included: a state or an item the
+          # sync dropped must go from main too. Only generated files are
+          # cleared (state/, and the JSON, Markdown and thumbnails under
+          # catalog/); the icon is not in the artifact and stays.
+          rm -rf state
+          cp -r "$RUNNER_TEMP/tracked/state" state
+          find catalog \( -name '*.json' -o -name '*.md' -o -name thumbnail.png \) -delete
           cp -r "$RUNNER_TEMP/tracked/catalog/." catalog/
           git add -A state catalog
           if git diff --cached --quiet; then
