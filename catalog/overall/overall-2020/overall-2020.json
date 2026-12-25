@@ -82,6 +82,21 @@
      ]
     ],
     "resampling": "bilinear"
+   },
+   "rio-tiler": {
+    "title": "All threats combined, 0 to 1 (viridis, NaN transparent, 0 the darkest colour; for rio-tiler and titiler)",
+    "assets": [
+     "data"
+    ],
+    "colormap_name": "viridis",
+    "rescale": [
+     [
+      0,
+      1.0
+     ]
+    ],
+    "resampling": "bilinear",
+    "nodata": "nan"
    }
   },
   "sci:doi": "10.5281/zenodo.16907328",

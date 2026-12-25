@@ -124,6 +124,21 @@
     ]
    ],
    "resampling": "bilinear"
+  },
+  "rio-tiler": {
+   "title": "All threats combined, 0 to 1 (viridis, NaN transparent, 0 the darkest colour; for rio-tiler and titiler)",
+   "assets": [
+    "data"
+   ],
+   "colormap_name": "viridis",
+   "rescale": [
+    [
+     0,
+     1.0
+    ]
+   ],
+   "resampling": "bilinear",
+   "nodata": "nan"
   }
  },
  "item_assets": {
@@ -300,8 +315,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 34355,
-   "file:checksum": "12203e76d5f6aff2a5b0456f4c53cb43bf4fff75bf6db4b6ffb4ea5bf57d705d4a74"
+   "file:size": 37006,
+   "file:checksum": "1220698e871ed9d7f760a610f42f17fdadd92a15696ed763676c2d91a04379de9750"
   },
   "overview": {
    "href": "./overall-2022/overview.tif",

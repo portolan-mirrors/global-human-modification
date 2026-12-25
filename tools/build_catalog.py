@@ -302,19 +302,19 @@ def render_for(layer: Layer) -> dict:
 
 def renders_for(layer: Layer) -> dict:
     """The browser's render first (it draws the first render that lists the
-    asset); for a threat class also one for rio-tiler clients, which clip a
-    descending rescale to one value and mask NaN only with a NaN nodata
-    (tools/palettes.py)."""
+    asset), then one for rio-tiler clients, which clip a descending rescale to
+    one value and mask NaN only with a NaN nodata (tools/palettes.py)."""
     out = {"default": render_for(layer)}
-    if palettes.zero_transparent(layer.id):
-        name = palettes.ramp_name(layer.id) + ("_r" if palettes.reversed_(layer.id) else "")
-        out["rio-tiler"] = dict(
-            render_for(layer),
-            title=f"{short_title(layer)}, 0 to {layer.vmax:g} ({name}, NaN transparent, 0 the "
-                  "lightest colour; for rio-tiler and titiler)",
-            nodata="nan",   # rio-tiler masks NaN only when told; a 0 here leaves the sea opaque
-            colormap_name=name,
-            rescale=[[0, layer.vmax]])
+    name = palettes.ramp_name(layer.id) + ("_r" if palettes.reversed_(layer.id) else "")
+    zero = ("0 the lightest colour" if palettes.reversed_(layer.id) or name == "ylgn"
+            else "0 the darkest colour")
+    out["rio-tiler"] = dict(
+        render_for(layer),
+        title=f"{short_title(layer)}, 0 to {layer.vmax:g} ({name}, NaN transparent, {zero}; "
+              "for rio-tiler and titiler)",
+        nodata="nan",   # rio-tiler masks NaN only when told
+        colormap_name=name,
+        rescale=[[0, layer.vmax]])
     return out
 
 
