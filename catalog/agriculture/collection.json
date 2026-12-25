@@ -126,6 +126,21 @@
    ],
    "nodata": 0,
    "resampling": "bilinear"
+  },
+  "rio-tiler": {
+   "title": "Agriculture, 0 to 0.5 (ylgn, NaN transparent, 0 the lightest colour; for rio-tiler and titiler)",
+   "assets": [
+    "data"
+   ],
+   "colormap_name": "ylgn",
+   "rescale": [
+    [
+     0,
+     0.5
+    ]
+   ],
+   "nodata": "nan",
+   "resampling": "bilinear"
   }
  },
  "item_assets": {
@@ -302,8 +317,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 34344,
-   "file:checksum": "12208808458f30fdf9ac2017e25720c51f234b00787e932777ca3962f356931a4a70"
+   "file:size": 36987,
+   "file:checksum": "1220e7f59bfb0e4a8f6fb65a89925efa870b7d17393ec31a4e084af9bcedbdacb248"
   },
   "overview": {
    "href": "./agriculture-2022/overview.tif",

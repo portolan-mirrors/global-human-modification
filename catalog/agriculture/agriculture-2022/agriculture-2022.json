@@ -83,6 +83,21 @@
     ],
     "nodata": 0,
     "resampling": "bilinear"
+   },
+   "rio-tiler": {
+    "title": "Agriculture, 0 to 0.5 (ylgn, NaN transparent, 0 the lightest colour; for rio-tiler and titiler)",
+    "assets": [
+     "data"
+    ],
+    "colormap_name": "ylgn",
+    "rescale": [
+     [
+      0,
+      0.5
+     ]
+    ],
+    "nodata": "nan",
+    "resampling": "bilinear"
    }
   },
   "sci:doi": "10.5281/zenodo.14502573",

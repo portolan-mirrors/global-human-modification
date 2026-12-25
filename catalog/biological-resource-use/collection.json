@@ -126,6 +126,21 @@
    ],
    "nodata": 0,
    "resampling": "bilinear"
+  },
+  "rio-tiler": {
+   "title": "Biological resource use, 0 to 0.3 (ylgn, NaN transparent, 0 the lightest colour; for rio-tiler and titiler)",
+   "assets": [
+    "data"
+   ],
+   "colormap_name": "ylgn",
+   "rescale": [
+    [
+     0,
+     0.3
+    ]
+   ],
+   "nodata": "nan",
+   "resampling": "bilinear"
   }
  },
  "item_assets": {
@@ -302,8 +317,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per epoch.",
-   "file:size": 34695,
-   "file:checksum": "1220c57254cc1fe4aca28cb453ab73f360558f22c8bbc142831e21e96dfd22cf2323"
+   "file:size": 37352,
+   "file:checksum": "1220c34134e6f20f6a8e40966bcc96b6fdc8c6bed64055fb41814f6ef59ef50afe17"
   },
   "overview": {
    "href": "./biological-resource-use-2022/overview.tif",

@@ -10,11 +10,12 @@ collection therefore uses one of the browser's ramps, with ``rescale``.
 A ramp is reversed by a descending rescale (``[[vmax, 0]]``): portolan-
 browser maps v to (v - min) / (max - min) without clipping first, which runs
 from 1 at 0 to 0 at vmax. rio-tiler (titiler) clips to [min, max] before
-rescaling, which a descending range collapses to one value, so a reversed
-collection also carries a second render, ``rio-tiler``, with an ascending
-range and the ``_r`` colormap name rio-tiler knows (``magma_r``,
-``viridis_r``). The default render is the browser's; that one is the
-fallback for other clients.
+rescaling, which a descending range collapses to one value; and it masks
+NaN only when the render's nodata is NaN, while the threat classes' default
+render gives 0 (to make unmodified land transparent in the browser). So every
+threat class also carries a second render, ``rio-tiler``: ascending range,
+nodata "nan", and the colormap name rio-tiler knows (``ylgn``, or ``magma_r``
+and ``viridis_r`` for a reversed ramp). The default render is the browser's.
 
 * the overall index: ``viridis``, dark purple (unmodified) to yellow (fully
   modified); it covers all mapped land, so 0 keeps its colour;
